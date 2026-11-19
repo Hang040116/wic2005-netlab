@@ -1,0 +1,3 @@
+PROBLEM: tenant studio: MTU 1500 + 50 = 1550 exceeds underlay MTU 1500 by 50 bytes
+PROBLEM: tenant archive: MTU 1500 + 50 = 1550 exceeds underlay MTU 1500 by 50 bytes
+Fix the design and try again: nothing was built.

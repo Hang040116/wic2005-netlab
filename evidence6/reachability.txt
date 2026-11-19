@@ -1,0 +1,144 @@
+
+$ edit1 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.922 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.922/0.922/0.922/0.000 ms
+
+$ edit1 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=1.34 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.344/1.344/1.344/0.000 ms
+
+$ edit1 ping -c 1 -W 1 10.86.60.13
+PING 10.86.60.13 (10.86.60.13) 56(84) bytes of data.
+64 bytes from 10.86.60.13: icmp_seq=1 ttl=64 time=0.366 ms
+
+--- 10.86.60.13 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.366/0.366/0.366/0.000 ms
+
+$ edit2 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.056 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.056/0.056/0.056/0.000 ms
+
+$ edit2 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.712 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.712/0.712/0.712/0.000 ms
+
+$ edit2 ping -c 1 -W 1 10.86.60.13
+PING 10.86.60.13 (10.86.60.13) 56(84) bytes of data.
+64 bytes from 10.86.60.13: icmp_seq=1 ttl=64 time=0.306 ms
+
+--- 10.86.60.13 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.306/0.306/0.306/0.000 ms
+
+$ edit3 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.016 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.016/0.016/0.016/0.000 ms
+
+$ edit3 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.013 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.013/0.013/0.013/0.000 ms
+
+$ edit3 ping -c 1 -W 1 10.86.60.13
+PING 10.86.60.13 (10.86.60.13) 56(84) bytes of data.
+64 bytes from 10.86.60.13: icmp_seq=1 ttl=64 time=0.925 ms
+
+--- 10.86.60.13 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.925/0.925/0.925/0.000 ms
+
+$ edit4 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.006 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.006/0.006/0.006/0.000 ms
+
+$ edit4 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.011 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.011/0.011/0.011/0.000 ms
+
+$ edit4 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.019 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.019/0.019/0.019/0.000 ms
+
+$ store1 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.223 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.223/0.223/0.223/0.000 ms
+
+$ store1 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.698 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.698/0.698/0.698/0.000 ms
+
+$ store2 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.020 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.020/0.020/0.020/0.000 ms
+
+$ store2 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.561 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.561/0.561/0.561/0.000 ms
+
+$ store3 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.046 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.046/0.046/0.046/0.000 ms
+
+$ store3 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.022 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.022/0.022/0.022/0.000 ms

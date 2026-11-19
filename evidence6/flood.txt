@@ -1,0 +1,43 @@
+
+$ edge1 bridge fdb show dev vxlan3186
+a6:92:71:80:03:f7 vlan 1 master br3186 permanent
+a6:92:71:80:03:f7 master br3186 permanent
+00:00:00:00:00:00 dst 10.86.0.2 self permanent
+00:00:00:00:00:00 dst 10.86.0.3 self permanent
+
+$ edge3 timeout 5 tcpdump -l -n -e -i edge3-eth0 udp port 4789 > /tmp/w6-flood.txt 2>&1 &
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=1.94 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.248 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1005ms
+rtt min/avg/max/mdev = 0.248/1.091/1.935/0.843 ms
+
+$ edge3 cat /tmp/w6-flood.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on edge3-eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+06:46:41.201550 c6:a0:09:ed:2a:ee > f6:86:50:1b:e3:1d, ethertype IPv4 (0x0800), length 92: 10.86.0.1.38853 > 10.86.0.3.4789: VXLAN, flags [I] (0x08), vni 3186
+02:00:0c:72:00:0a > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.86.60.11 tell 10.86.60.10, length 28
+
+1 packet captured
+1 packet received by filter
+0 packets dropped by kernel
+
+$ edge1 bridge fdb show dev vxlan3186
+02:00:0c:72:00:0b master br3186 
+a6:92:71:80:03:f7 vlan 1 master br3186 permanent
+a6:92:71:80:03:f7 master br3186 permanent
+02:00:0c:72:00:0b dst 10.86.0.2 self 
+00:00:00:00:00:00 dst 10.86.0.2 self permanent
+00:00:00:00:00:00 dst 10.86.0.3 self permanent
+
+$ edge3 bridge fdb show dev vxlan3186
+02:00:0c:72:00:0a master br3186 
+fe:33:17:47:c6:82 vlan 1 master br3186 permanent
+fe:33:17:47:c6:82 master br3186 permanent
+02:00:0c:72:00:0a dst 10.86.0.1 self 
+00:00:00:00:00:00 dst 10.86.0.1 self permanent
+00:00:00:00:00:00 dst 10.86.0.2 self permanent

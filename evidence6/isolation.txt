@@ -1,0 +1,57 @@
+
+$ store2 timeout 5 tcpdump -l -n -e -i store2-eth0 > /tmp/w6-isolation.txt 2>&1 &
+
+$ edit1 ping -c 3 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.337 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=15.7 ms
+64 bytes from 10.86.60.11: icmp_seq=3 ttl=64 time=1.07 ms
+
+--- 10.86.60.11 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2054ms
+rtt min/avg/max/mdev = 0.337/5.693/15.671/7.061 ms
+
+$ edit1 ip neigh show 10.86.60.11
+10.86.60.11 dev edit1-eth0 lladdr 02:00:0c:72:00:0b REACHABLE 
+
+$ store2 cat /tmp/w6-isolation.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on store2-eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+
+0 packets captured
+0 packets received by filter
+0 packets dropped by kernel
+
+$ store1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=1.74 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.846 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 0.846/1.291/1.736/0.445 ms
+
+$ store1 ip neigh show 10.86.60.11
+10.86.60.11 dev store1-eth0 lladdr 02:00:0c:d6:00:0b REACHABLE 
+
+$ edit1 ip neigh replace 10.86.60.11 lladdr 02:00:0c:d6:00:0b nud permanent dev edit1-eth0
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1047ms
+
+
+$ edit1 ip neigh del 10.86.60.11 dev edit1-eth0
+
+$ store1 ip neigh replace 10.86.60.11 lladdr 02:00:0c:72:00:0b nud permanent dev store1-eth0
+
+$ store1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1023ms
+
+
+$ store1 ip neigh del 10.86.60.11 dev store1-eth0

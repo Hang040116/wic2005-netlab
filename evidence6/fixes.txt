@@ -1,0 +1,124 @@
+
+== fix A: tenant 1450 / underlay 1500
+
+$ edit1 ip -br link show edit1-eth0
+edit1-eth0@if12  UP             02:00:0c:72:00:0a <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+$ edge1 ip -d link show vxlan3186
+16: vxlan3186: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue master br3186 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether be:ad:93:01:dd:be brd ff:ff:ff:ff:ff:ff promiscuity 1  allmulti 1 minmtu 68 maxmtu 65535 
+info: Using default fan map value (33)
+    vxlan id 3186 fan-map local 10.86.0.1 dev edge1-eth0 srcport 0 0 dstport 4789 ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.1e:93:6d:53:e7:4 designated_root 8000.1e:93:6d:53:e7:4 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer   14.90 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+
+$ edge2 ip -br link show edge2-eth0
+edge2-eth0@if23  UP             8a:c9:89:55:37:c9 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.383 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.564 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1043ms
+rtt min/avg/max/mdev = 0.383/0.473/0.564/0.090 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1422 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1422(1450) bytes of data.
+1430 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.325 ms
+1430 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=1.43 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1010ms
+rtt min/avg/max/mdev = 0.325/0.875/1.425/0.550 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1423 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1423(1451) bytes of data.
+ping: local error: message too long, mtu=1450
+ping: local error: message too long, mtu=1450
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1009ms
+
+
+$ edit2 iperf3 -s -D
+
+$ edit1 timeout 20 iperf3 -c 10.86.60.11 -t 5
+Connecting to host 10.86.60.11, port 5201
+[  5] local 10.86.60.10 port 56036 connected to 10.86.60.11 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   860 MBytes  7.20 Gbits/sec    0    483 KBytes       
+[  5]   1.00-2.01   sec  1.05 GBytes  8.96 Gbits/sec    0    483 KBytes       
+[  5]   2.01-3.00   sec  1.03 GBytes  8.87 Gbits/sec    0    483 KBytes       
+[  5]   3.00-4.01   sec   797 MBytes  6.65 Gbits/sec    0    483 KBytes       
+[  5]   4.01-5.00   sec  1.03 GBytes  8.84 Gbits/sec    0    483 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  5.45 GBytes  9.35 Gbits/sec    0             sender
+[  5]   0.00-5.00   sec  5.45 GBytes  9.35 Gbits/sec                  receiver
+
+iperf Done.
+
+$ edit2 pkill iperf3
+
+== fix B: tenant 1500 / underlay 9000
+
+$ edit1 ip -br link show edit1-eth0
+edit1-eth0@if12  UP             02:00:0c:72:00:0a <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+$ edge1 ip -d link show vxlan3186
+16: vxlan3186: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8950 qdisc noqueue master br3186 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether 56:ae:38:72:e6:a1 brd ff:ff:ff:ff:ff:ff promiscuity 1  allmulti 1 minmtu 68 maxmtu 65535 
+info: Using default fan map value (33)
+    vxlan id 3186 fan-map local 10.86.0.1 dev edge1-eth0 srcport 0 0 dstport 4789 ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.56:ae:38:72:e6:a1 designated_root 8000.56:ae:38:72:e6:a1 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer   14.96 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+
+$ edge2 ip -br link show edge2-eth0
+edge2-eth0@if28  UP             aa:a4:67:33:f7:9c <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.518 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.238 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1024ms
+rtt min/avg/max/mdev = 0.238/0.378/0.518/0.140 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1472 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1472(1500) bytes of data.
+1480 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.116 ms
+1480 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.979 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1016ms
+rtt min/avg/max/mdev = 0.116/0.547/0.979/0.431 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1473 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1473(1501) bytes of data.
+ping: local error: message too long, mtu=1500
+ping: local error: message too long, mtu=1500
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1017ms
+
+
+$ edit2 iperf3 -s -D
+
+$ edit1 timeout 20 iperf3 -c 10.86.60.11 -t 5
+Connecting to host 10.86.60.11, port 5201
+[  5] local 10.86.60.10 port 37936 connected to 10.86.60.11 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  1.19 GBytes  10.2 Gbits/sec    0   1.47 MBytes       
+[  5]   1.00-2.01   sec   653 MBytes  5.46 Gbits/sec    0   1.47 MBytes       
+[  5]   2.01-3.01   sec   656 MBytes  5.50 Gbits/sec    0   1.47 MBytes       
+[  5]   3.01-4.00   sec  1.01 GBytes  8.73 Gbits/sec    8   1.47 MBytes       
+[  5]   4.00-5.00   sec  1.19 GBytes  10.2 Gbits/sec    0   1.47 MBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  5.91 GBytes  10.1 Gbits/sec    8             sender
+[  5]   0.00-5.00   sec  5.91 GBytes  10.1 Gbits/sec                  receiver
+
+iperf Done.
+
+$ edit2 pkill iperf3

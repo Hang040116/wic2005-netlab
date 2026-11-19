@@ -1,0 +1,76 @@
+
+== unsafe 1500/1500, forced build
+
+$ edit1 ip -o link show edit1-eth0
+11: edit1-eth0@if12: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000\    link/ether 02:00:0c:72:00:0a brd ff:ff:ff:ff:ff:ff link-netnsid 0
+
+$ edge1 ip -d link show vxlan3186
+16: vxlan3186: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue master br3186 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether 56:af:d7:1a:ce:62 brd ff:ff:ff:ff:ff:ff promiscuity 1  allmulti 1 minmtu 68 maxmtu 65535 
+info: Using default fan map value (33)
+    vxlan id 3186 fan-map local 10.86.0.1 dev edge1-eth0 srcport 0 0 dstport 4789 ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.4e:19:8f:20:b2:6b designated_root 8000.4e:19:8f:20:b2:6b hold_timer    0.00 message_age_timer    0.00 forward_delay_timer   14.95 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+
+$ edge2 ip -o link show edge2-eth0
+11: edge2-eth0@if13: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000\    link/ether 16:61:7c:f5:fd:61 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.276 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.317 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1023ms
+rtt min/avg/max/mdev = 0.276/0.296/0.317/0.020 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 56 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.080 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.723 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1018ms
+rtt min/avg/max/mdev = 0.080/0.401/0.723/0.321 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1472 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1472(1500) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+
+$ edit1 ping -M do -c 2 -W 1 -s 1422 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1422(1450) bytes of data.
+1430 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.373 ms
+1430 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.681 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1042ms
+rtt min/avg/max/mdev = 0.373/0.527/0.681/0.154 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1423 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1423(1451) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+
+$ edit2 iperf3 -s -D
+
+$ edit1 timeout 20 iperf3 -c 10.86.60.11 -t 5
+Connecting to host 10.86.60.11, port 5201
+[  5] local 10.86.60.10 port 55940 connected to 10.86.60.11 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  0.00 Bytes  0.00 bits/sec    2   1.41 KBytes       
+[  5]   1.00-2.00   sec  0.00 Bytes  0.00 bits/sec    1   1.41 KBytes       
+[  5]   2.00-3.01   sec  0.00 Bytes  0.00 bits/sec    0   1.41 KBytes       
+[  5]   3.01-4.00   sec  0.00 Bytes  0.00 bits/sec    1   1.41 KBytes       
+[  5]   4.00-5.00   sec  0.00 Bytes  0.00 bits/sec    0   1.41 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  0.00 Bytes  0.00 bits/sec    4             sender
+[  5]   0.00-5.00   sec  0.00 Bytes  0.00 bits/sec                  receiver
+
+iperf Done.
+
+$ edit2 pkill iperf3
