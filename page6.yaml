@@ -1,22 +1,96 @@
-# page6.yaml: the words on your Week 6 page. make_page6.py puts each answer under its question.
-# A few sentences each, in your own words, about YOUR overlay and YOUR evidence.
-# Leave a blank line between paragraphs. Don't put your name or your full student ID in this file.
-
-repository: https://github.com/YOUR-USERNAME/YOUR-REPOSITORY
-
+repository: https://github.com/Hang040116/wic2005-netlab
 answers:
   design:
-    question: "Describe your design: hypervisors, tenants, VNIs and addresses. Which tenants overlap, and why did you place each VM where you did?"
-    answer: ""
+    question: 'Describe your design: hypervisors, tenants, VNIs and addresses. Which tenants overlap, and why
+      did you place each VM where you did?'
+    answer: 'The underlay is 10.86.0.0/24, with edge1 through edge4 at .1 through .4. Studio (VNI 3186) has
+      edit1/edit2/edit3 on edge1/edge2/edge3, plus edit4 on edge1. Archive (VNI 3286) has store1/store2/store3
+      on edge1/edge2/edge4. Both tenants deliberately use 10.86.60.0/24; their first two VMs are .10 and .11.
+      The address plan is generated from student ID suffix 3186, using 10.86.0.0/16.
+
+
+      Studio spans three hypervisors so edge3 can observe a flooded ARP between edge1 and edge2. Archive also
+      spans three, but substitutes edge4, so flood lists must follow tenant membership rather than include
+      every hypervisor. Edge1 and edge2 host both tenants; edit4 also tests local bridge forwarding. All 18
+      directed within-tenant VM pairs passed (12 studio, 6 archive), recorded in evidence6/reachability.txt.
+      The selected design uses fix A: tenant MTU 1450 over underlay MTU 1500.'
   isolation:
-    question: "Two of your VMs have the same IP address. Using your evidence, explain how a ping reaches the right one — and what would have to go wrong for one tenant to see another's traffic."
-    answer: ""
+    question: Two of your VMs have the same IP address. Using your evidence, explain how a ping reaches the
+      right one — and what would have to go wrong for one tenant to see another's traffic.
+    answer: 'During edit1''s ping to 10.86.60.11, its neighbour entry was 02:00:0c:72:00:0b, identifying edit2
+      in VNI 3186. Store2, which has the same IP, captured zero packets. Store1''s ping to that IP instead
+      resolved 02:00:0c:d6:00:0b, identifying store2 in VNI 3286. These different MACs and the simultaneous
+      capture distinguish isolation from a misleading successful ping to an overlapping address.
+
+
+      Each VM port belongs to its own tenant bridge, and each bridge has its own VXLAN device and VNI. Even
+      explicitly replacing the neighbour entry with the foreign tenant''s MAC produced 100% loss in both directions.
+      Traffic would leak if a VM port were connected to the wrong bridge, tenants shared a VNI, or routing/bridging
+      intentionally joined the domains. This is separation in a trusted lab underlay; VXLAN does not encrypt
+      or authenticate traffic against a hostile hypervisor.'
   flood_learn:
-    question: "Using your evidence, explain what was flooded, to which hypervisors, and what each VTEP learned. With 50 hypervisors in one VNI, how many copies would one broadcast need — and how would EVPN change that?"
-    answer: ""
+    question: Using your evidence, explain what was flooded, to which hypervisors, and what each VTEP learned.
+      With 50 hypervisors in one VNI, how many copies would one broadcast need — and how would EVPN change
+      that?
+    answer: 'Before traffic, edge1''s remote flood destinations for vxlan3186 were 10.86.0.2 and 10.86.0.3.
+      The other permanent entries were local device MACs, not learned remote VMs. Edit1''s ARP request for
+      .11 was copied to edge2 and edge3, but not edge4 because edge4 has no studio VM. Edge3 captured exactly
+      one VXLAN packet with VNI 3186 carrying the broadcast ARP, although it was not the ping destination.
+
+
+      Afterwards edge1 mapped edit2''s 02:00:0c:72:00:0b to remote VTEP 10.86.0.2. Edge3 learned edit1''s 02:00:0c:72:00:0a
+      at 10.86.0.1 from the flooded request. The ARP reply and subsequent known-unicast ICMP traffic went directly
+      between edge1 and edge2, so edge3 did not learn edit2 from this exchange. VM MAC learning is separate
+      from the static all-zero flood entries, which remain.
+
+
+      With 50 hypervisors in one VNI, head-end replication sends 49 remote copies of a broadcast from the originating
+      VTEP. EVPN distributes MAC/IP-to-VTEP reachability through BGP, allowing known unicast without waiting
+      for data-plane learning and ARP suppression where bindings are known. It reduces unnecessary flooding;
+      remaining broadcast, unknown unicast and multicast still need a replication mechanism.'
   mtu:
-    question: "Compare your two MTU fixes using your measurements. Which would you choose for a data centre, what does each cost, and who has to change what?"
-    answer: ""
+    question: Compare your two MTU fixes using your measurements. Which would you choose for a data centre,
+      what does each cost, and who has to change what?
+    answer: 'The pre-build check rejects both tenants in blackhole.yaml: 1500 + 50 = 1550 exceeds the 1500-byte
+      underlay by 50 bytes. The 50 bytes are inner Ethernet 14 + VXLAN 8 + UDP 8 + outer IPv4 20, measured
+      against the inner IP MTU. Outer Ethernet is outside the underlay IP MTU. An IPv6 underlay would add another
+      20 bytes, requiring 70 bytes in total.
+
+
+      In the forced unsafe build, small pings succeeded, a 1472-byte ICMP payload failed, and the TCP receiver
+      rate was 0 bits/sec. The TCP handshake fits but full data segments do not. The working payload boundary
+      was 1422 bytes (1422 + 28 = 1450); 1423 was silently lost. Here the VXLAN device''s 1450-byte limit is
+      the bottleneck while the sending VM still believes it can send 1500. This differs from the lecture''s
+      receive-interface mismatch, where a four-byte allowance can appear.
+
+
+      Fix A passed 1422 and rejected 1423 locally with mtu=1450; its receiver rate was 9.35 Gbit/s. Fix B passed
+      1472 and rejected 1473 locally with mtu=1500; its receiver rate was 10.1 Gbit/s. Both restored TCP. These
+      are single five-second runs inside one Docker VM, with offload disabled on VM interfaces; the difference
+      is not a reliable physical-network performance benchmark.
+
+
+      I choose A for this deployment because the available underlay is 1500 and it requires no fabric-wide
+      jumbo support. All tenant VM interfaces must use 1450; the cost is 50 fewer bytes of IP packet per frame
+      and potentially more packets for the same data. For a new data centre whose entire fabric I control,
+      I would prefer B to preserve tenants'' 1500-byte MTU, after verifying every NIC, switch port and routed
+      link supports the larger frames. A single smaller link can recreate the black hole; 9000 is convenient
+      headroom, while IPv4 VXLAN carrying 1500 technically needs at least 1550.'
   p4:
-    question: "If your hypervisors' VTEPs were P4 switches running the lecture's vtep.p4, what would have to fill the vtep_encap table, and how? What would replace flood-and-learn?"
-    answer: ""
+    question: If your hypervisors' VTEPs were P4 switches running the lecture's vtep.p4, what would have to
+      fill the vtep_encap table, and how? What would replace flood-and-learn?
+    answer: 'The lecture''s vtep_encap table matches ingress_port and destination MAC; the parser and compiler
+      do not discover where VMs live. A controller must translate tenant membership and MAC-to-VTEP reachability
+      into entries at runtime. For example, traffic entering edge1 from edit1 and addressed to edit2''s 02:00:0c:72:00:0b
+      needs an encap action selecting VNI 3186, local VTEP 10.86.0.1, remote VTEP 10.86.0.2, outer next-hop
+      MACs and the underlay output port. Store1''s ingress port instead selects the archive VNI and store2
+      mapping, even though its destination IP overlaps.
+
+
+      For this small static design the controller could derive entries from overlay.yaml and plan(spec), then
+      install them using the switch''s control API (for example P4Runtime where supported). It must also populate
+      vtep_decap with VNI plus inner destination MAC to local VM port, and update or remove entries when VMs
+      move. At scale an EVPN control plane, integrated with that controller, can supply MAC/IP-to-VTEP routes
+      instead of relying on Linux flood-and-learn. The shown P4 table defaults to drop and does not implement
+      automatic source-MAC learning or broadcast replication; ARP handling, suppression or explicit BUM replication
+      must also be provided.'

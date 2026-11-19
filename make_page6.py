@@ -23,6 +23,9 @@ import yaml
 from build_overlay import all_commands, check_mtu, check_spec, load, plan
 
 EVIDENCE = [
+    ("environment", "evidence6/environment.txt", "Run environment and evidence provenance"),
+    ("verification", "evidence6/verification.txt", "Pre-build boundary and flood membership checks"),
+    ("reachability", "evidence6/reachability.txt", "All directed within-tenant VM pairs"),
     ("check", "evidence6/check.txt", "check_mtu() refusing the black-hole design"),
     ("flood", "evidence6/flood.txt", "Flood and learn: the VTEP table before, the flooded broadcast, the table after"),
     ("isolation", "evidence6/isolation.txt", "Two tenants, one address: who answers"),

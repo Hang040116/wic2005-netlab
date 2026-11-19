@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay 3186: my data centre, from data</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1f2937; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; } h2 { margin-top: 2.2rem; border-bottom: 1px solid #e5e7eb; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-bottom: 1rem; } th, td { border-bottom: 1px solid #e5e7eb; padding: .35rem .5rem; text-align: left; }
+  pre { background: #111827; color: #f3f4f6; padding: .8rem; border-radius: .4rem; overflow-x: auto; font-size: .82rem; }
+  pre.mermaid { background: none; color: inherit; } pre.missing { background: #fef2f2; color: #991b1b; }
+  .meta, .file { color: #6b7280; font-size: .85rem; } code { font-size: .88em; }
+</style>
+</head>
+<body>
+<p class="meta"><a href="../">← Week 2: my network, built from data</a> · <a href="../week3/">Week 3: routed, from data</a></p>
+<h1>My data centre overlay, from data</h1>
+<p class="meta">Student ID ending 3186 · generated from <code>overlay.yaml</code> by <code>make_page6.py</code> on 2026-11-19</p>
+<p id="summary">4 hypervisors and 2 tenants (7 VMs) on <code>10.86.0.0/16</code>, joined by VXLAN.
+Every tenant's MTU was checked against the underlay before anything was built.</p>
+<p>Repository: <a id="repository" href="https://github.com/Hang040116/wic2005-netlab">https://github.com/Hang040116/wic2005-netlab</a></p>
+
+<h2>The design</h2>
+<h3>Hypervisors and the underlay</h3>
+<section id="hypervisors"><p>Underlay <code>10.86.0.0/24</code>, MTU 1500.</p><table><tr><th>Hypervisor</th><th>Underlay address</th><th>VMs</th></tr><tr><td>edge1</td><td><code>10.86.0.1</code></td><td>edit1 (studio), edit4 (studio), store1 (archive)</td></tr><tr><td>edge2</td><td><code>10.86.0.2</code></td><td>edit2 (studio), store2 (archive)</td></tr><tr><td>edge3</td><td><code>10.86.0.3</code></td><td>edit3 (studio)</td></tr><tr><td>edge4</td><td><code>10.86.0.4</code></td><td>store3 (archive)</td></tr></table></section>
+<section id="tenants"><h3>studio: VNI 3186, <code>10.86.60.0/24</code>, MTU 1450</h3><table><tr><th>VM</th><th>On</th><th>Address</th><th>MAC</th></tr><tr><td>edit1</td><td>edge1</td><td><code>10.86.60.10</code></td><td><code>02:00:0c:72:00:0a</code></td></tr><tr><td>edit2</td><td>edge2</td><td><code>10.86.60.11</code></td><td><code>02:00:0c:72:00:0b</code></td></tr><tr><td>edit3</td><td>edge3</td><td><code>10.86.60.12</code></td><td><code>02:00:0c:72:00:0c</code></td></tr><tr><td>edit4</td><td>edge1</td><td><code>10.86.60.13</code></td><td><code>02:00:0c:72:00:0d</code></td></tr></table>
+<h3>archive: VNI 3286, <code>10.86.60.0/24</code>, MTU 1450</h3><table><tr><th>VM</th><th>On</th><th>Address</th><th>MAC</th></tr><tr><td>store1</td><td>edge1</td><td><code>10.86.60.10</code></td><td><code>02:00:0c:d6:00:0a</code></td></tr><tr><td>store2</td><td>edge2</td><td><code>10.86.60.11</code></td><td><code>02:00:0c:d6:00:0b</code></td></tr><tr><td>store3</td><td>edge4</td><td><code>10.86.60.12</code></td><td><code>02:00:0c:d6:00:0c</code></td></tr></table></section>
+<h3>Diagram</h3>
+<pre class="mermaid" id="diagram">graph TB
+  s1[[underlay switch s1]]
+  edge1[&quot;edge1&lt;br&gt;10.86.0.1&quot;] --- s1
+  edge2[&quot;edge2&lt;br&gt;10.86.0.2&quot;] --- s1
+  edge3[&quot;edge3&lt;br&gt;10.86.0.3&quot;] --- s1
+  edge4[&quot;edge4&lt;br&gt;10.86.0.4&quot;] --- s1
+  edit1(&quot;edit1&lt;br&gt;10.86.60.10&lt;br&gt;studio · VNI 3186&quot;) --- edge1
+  edit2(&quot;edit2&lt;br&gt;10.86.60.11&lt;br&gt;studio · VNI 3186&quot;) --- edge2
+  edit3(&quot;edit3&lt;br&gt;10.86.60.12&lt;br&gt;studio · VNI 3186&quot;) --- edge3
+  edit4(&quot;edit4&lt;br&gt;10.86.60.13&lt;br&gt;studio · VNI 3186&quot;) --- edge1
+  store1(&quot;store1&lt;br&gt;10.86.60.10&lt;br&gt;archive · VNI 3286&quot;) --- edge1
+  store2(&quot;store2&lt;br&gt;10.86.60.11&lt;br&gt;archive · VNI 3286&quot;) --- edge2
+  store3(&quot;store3&lt;br&gt;10.86.60.12&lt;br&gt;archive · VNI 3286&quot;) --- edge4</pre>
+
+<h2>VTEP commands, as built</h2>
+<p>What <code>tenant_commands()</code> ran on each hypervisor.</p>
+<section id="commands"><h3>edge1</h3>
+<pre id="commands-edge1">ip link add br3186 type bridge
+ip link set br3186 up
+ip link add vxlan3186 type vxlan id 3186 local 10.86.0.1 dstport 4789 dev edge1-eth0
+ip link set vxlan3186 master br3186
+ip link set vxlan3186 up
+ip link set edge1-eth1 master br3186
+ip link set edge1-eth1 up
+ip link set edge1-eth2 master br3186
+ip link set edge1-eth2 up
+bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.2
+bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.3
+ip link add br3286 type bridge
+ip link set br3286 up
+ip link add vxlan3286 type vxlan id 3286 local 10.86.0.1 dstport 4789 dev edge1-eth0
+ip link set vxlan3286 master br3286
+ip link set vxlan3286 up
+ip link set edge1-eth3 master br3286
+ip link set edge1-eth3 up
+bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.2
+bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.4</pre>
+<h3>edge2</h3>
+<pre id="commands-edge2">ip link add br3186 type bridge
+ip link set br3186 up
+ip link add vxlan3186 type vxlan id 3186 local 10.86.0.2 dstport 4789 dev edge2-eth0
+ip link set vxlan3186 master br3186
+ip link set vxlan3186 up
+ip link set edge2-eth1 master br3186
+ip link set edge2-eth1 up
+bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.1
+bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.3
+ip link add br3286 type bridge
+ip link set br3286 up
+ip link add vxlan3286 type vxlan id 3286 local 10.86.0.2 dstport 4789 dev edge2-eth0
+ip link set vxlan3286 master br3286
+ip link set vxlan3286 up
+ip link set edge2-eth2 master br3286
+ip link set edge2-eth2 up
+bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.1
+bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.4</pre>
+<h3>edge3</h3>
+<pre id="commands-edge3">ip link add br3186 type bridge
+ip link set br3186 up
+ip link add vxlan3186 type vxlan id 3186 local 10.86.0.3 dstport 4789 dev edge3-eth0
+ip link set vxlan3186 master br3186
+ip link set vxlan3186 up
+ip link set edge3-eth1 master br3186
+ip link set edge3-eth1 up
+bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.1
+bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.2</pre>
+<h3>edge4</h3>
+<pre id="commands-edge4">ip link add br3286 type bridge
+ip link set br3286 up
+ip link add vxlan3286 type vxlan id 3286 local 10.86.0.4 dstport 4789 dev edge4-eth0
+ip link set vxlan3286 master br3286
+ip link set vxlan3286 up
+ip link set edge4-eth1 master br3286
+ip link set edge4-eth1 up
+bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.1
+bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.2</pre></section>
+
+<h2>Evidence from the running overlay</h2>
+<section id="evidence"><h3>Run environment and evidence provenance</h3>
+<p class="file">evidence6/environment.txt</p>
+<pre id="evidence-environment">Captured by Codex running the actual course container, not a student manual run.
+UTC: 2026-11-19T06:46:38.437296+00:00
+Linux 860211670ac2 7.0.14-linuxkit #1 SMP PREEMPT Sun Sep 20 16:14:09 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+Python 3.12.3
+ip utility, iproute2-6.1.0, libbpf 1.3.0
+iperf 3.16 (cJSON 1.7.15)
+sha256:61e473c216738b60a74196ac741b915a40bca86fa0aa2e16e7d753569d1b83b6</pre>
+<h3>Pre-build boundary and flood membership checks</h3>
+<p class="file">evidence6/verification.txt</p>
+<pre id="evidence-verification">PASS: MTU boundary, both fixes, rejected black hole, flood membership, no fixed remote.</pre>
+<h3>All directed within-tenant VM pairs</h3>
+<p class="file">evidence6/reachability.txt</p>
+<pre id="evidence-reachability">
+$ edit1 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.922 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.922/0.922/0.922/0.000 ms
+
+$ edit1 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=1.34 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.344/1.344/1.344/0.000 ms
+
+$ edit1 ping -c 1 -W 1 10.86.60.13
+PING 10.86.60.13 (10.86.60.13) 56(84) bytes of data.
+64 bytes from 10.86.60.13: icmp_seq=1 ttl=64 time=0.366 ms
+
+--- 10.86.60.13 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.366/0.366/0.366/0.000 ms
+
+$ edit2 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.056 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.056/0.056/0.056/0.000 ms
+
+$ edit2 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.712 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.712/0.712/0.712/0.000 ms
+
+$ edit2 ping -c 1 -W 1 10.86.60.13
+PING 10.86.60.13 (10.86.60.13) 56(84) bytes of data.
+64 bytes from 10.86.60.13: icmp_seq=1 ttl=64 time=0.306 ms
+
+--- 10.86.60.13 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.306/0.306/0.306/0.000 ms
+
+$ edit3 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.016 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.016/0.016/0.016/0.000 ms
+
+$ edit3 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.013 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.013/0.013/0.013/0.000 ms
+
+$ edit3 ping -c 1 -W 1 10.86.60.13
+PING 10.86.60.13 (10.86.60.13) 56(84) bytes of data.
+64 bytes from 10.86.60.13: icmp_seq=1 ttl=64 time=0.925 ms
+
+--- 10.86.60.13 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.925/0.925/0.925/0.000 ms
+
+$ edit4 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.006 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.006/0.006/0.006/0.000 ms
+
+$ edit4 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.011 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.011/0.011/0.011/0.000 ms
+
+$ edit4 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.019 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.019/0.019/0.019/0.000 ms
+
+$ store1 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.223 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.223/0.223/0.223/0.000 ms
+
+$ store1 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.698 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.698/0.698/0.698/0.000 ms
+
+$ store2 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.020 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.020/0.020/0.020/0.000 ms
+
+$ store2 ping -c 1 -W 1 10.86.60.12
+PING 10.86.60.12 (10.86.60.12) 56(84) bytes of data.
+64 bytes from 10.86.60.12: icmp_seq=1 ttl=64 time=0.561 ms
+
+--- 10.86.60.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.561/0.561/0.561/0.000 ms
+
+$ store3 ping -c 1 -W 1 10.86.60.10
+PING 10.86.60.10 (10.86.60.10) 56(84) bytes of data.
+64 bytes from 10.86.60.10: icmp_seq=1 ttl=64 time=0.046 ms
+
+--- 10.86.60.10 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.046/0.046/0.046/0.000 ms
+
+$ store3 ping -c 1 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.022 ms
+
+--- 10.86.60.11 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.022/0.022/0.022/0.000 ms</pre>
+<h3>check_mtu() refusing the black-hole design</h3>
+<p class="file">evidence6/check.txt</p>
+<pre id="evidence-check">PROBLEM: tenant studio: MTU 1500 + 50 = 1550 exceeds underlay MTU 1500 by 50 bytes
+PROBLEM: tenant archive: MTU 1500 + 50 = 1550 exceeds underlay MTU 1500 by 50 bytes
+Fix the design and try again: nothing was built.</pre>
+<h3>Flood and learn: the VTEP table before, the flooded broadcast, the table after</h3>
+<p class="file">evidence6/flood.txt</p>
+<pre id="evidence-flood">
+$ edge1 bridge fdb show dev vxlan3186
+a6:92:71:80:03:f7 vlan 1 master br3186 permanent
+a6:92:71:80:03:f7 master br3186 permanent
+00:00:00:00:00:00 dst 10.86.0.2 self permanent
+00:00:00:00:00:00 dst 10.86.0.3 self permanent
+
+$ edge3 timeout 5 tcpdump -l -n -e -i edge3-eth0 udp port 4789 &gt; /tmp/w6-flood.txt 2&gt;&amp;1 &amp;
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=1.94 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.248 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1005ms
+rtt min/avg/max/mdev = 0.248/1.091/1.935/0.843 ms
+
+$ edge3 cat /tmp/w6-flood.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on edge3-eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+06:46:41.201550 c6:a0:09:ed:2a:ee &gt; f6:86:50:1b:e3:1d, ethertype IPv4 (0x0800), length 92: 10.86.0.1.38853 &gt; 10.86.0.3.4789: VXLAN, flags [I] (0x08), vni 3186
+02:00:0c:72:00:0a &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.86.60.11 tell 10.86.60.10, length 28
+
+1 packet captured
+1 packet received by filter
+0 packets dropped by kernel
+
+$ edge1 bridge fdb show dev vxlan3186
+02:00:0c:72:00:0b master br3186 
+a6:92:71:80:03:f7 vlan 1 master br3186 permanent
+a6:92:71:80:03:f7 master br3186 permanent
+02:00:0c:72:00:0b dst 10.86.0.2 self 
+00:00:00:00:00:00 dst 10.86.0.2 self permanent
+00:00:00:00:00:00 dst 10.86.0.3 self permanent
+
+$ edge3 bridge fdb show dev vxlan3186
+02:00:0c:72:00:0a master br3186 
+fe:33:17:47:c6:82 vlan 1 master br3186 permanent
+fe:33:17:47:c6:82 master br3186 permanent
+02:00:0c:72:00:0a dst 10.86.0.1 self 
+00:00:00:00:00:00 dst 10.86.0.1 self permanent
+00:00:00:00:00:00 dst 10.86.0.2 self permanent</pre>
+<h3>Two tenants, one address: who answers</h3>
+<p class="file">evidence6/isolation.txt</p>
+<pre id="evidence-isolation">
+$ store2 timeout 5 tcpdump -l -n -e -i store2-eth0 &gt; /tmp/w6-isolation.txt 2&gt;&amp;1 &amp;
+
+$ edit1 ping -c 3 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.337 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=15.7 ms
+64 bytes from 10.86.60.11: icmp_seq=3 ttl=64 time=1.07 ms
+
+--- 10.86.60.11 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2054ms
+rtt min/avg/max/mdev = 0.337/5.693/15.671/7.061 ms
+
+$ edit1 ip neigh show 10.86.60.11
+10.86.60.11 dev edit1-eth0 lladdr 02:00:0c:72:00:0b REACHABLE 
+
+$ store2 cat /tmp/w6-isolation.txt
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on store2-eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+
+0 packets captured
+0 packets received by filter
+0 packets dropped by kernel
+
+$ store1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=1.74 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.846 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 0.846/1.291/1.736/0.445 ms
+
+$ store1 ip neigh show 10.86.60.11
+10.86.60.11 dev store1-eth0 lladdr 02:00:0c:d6:00:0b REACHABLE 
+
+$ edit1 ip neigh replace 10.86.60.11 lladdr 02:00:0c:d6:00:0b nud permanent dev edit1-eth0
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1047ms
+
+
+$ edit1 ip neigh del 10.86.60.11 dev edit1-eth0
+
+$ store1 ip neigh replace 10.86.60.11 lladdr 02:00:0c:72:00:0b nud permanent dev store1-eth0
+
+$ store1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1023ms
+
+
+$ store1 ip neigh del 10.86.60.11 dev store1-eth0</pre>
+<h3>The black hole: tenant MTU 1500 on a 1500-byte underlay</h3>
+<p class="file">evidence6/blackhole.txt</p>
+<pre id="evidence-blackhole">
+== unsafe 1500/1500, forced build
+
+$ edit1 ip -o link show edit1-eth0
+11: edit1-eth0@if12: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000\    link/ether 02:00:0c:72:00:0a brd ff:ff:ff:ff:ff:ff link-netnsid 0
+
+$ edge1 ip -d link show vxlan3186
+16: vxlan3186: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1450 qdisc noqueue master br3186 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether 56:af:d7:1a:ce:62 brd ff:ff:ff:ff:ff:ff promiscuity 1  allmulti 1 minmtu 68 maxmtu 65535 
+info: Using default fan map value (33)
+    vxlan id 3186 fan-map local 10.86.0.1 dev edge1-eth0 srcport 0 0 dstport 4789 ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.4e:19:8f:20:b2:6b designated_root 8000.4e:19:8f:20:b2:6b hold_timer    0.00 message_age_timer    0.00 forward_delay_timer   14.95 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+
+$ edge2 ip -o link show edge2-eth0
+11: edge2-eth0@if13: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000\    link/ether 16:61:7c:f5:fd:61 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.276 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.317 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1023ms
+rtt min/avg/max/mdev = 0.276/0.296/0.317/0.020 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 56 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.080 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.723 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1018ms
+rtt min/avg/max/mdev = 0.080/0.401/0.723/0.321 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1472 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1472(1500) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+
+$ edit1 ping -M do -c 2 -W 1 -s 1422 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1422(1450) bytes of data.
+1430 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.373 ms
+1430 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.681 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1042ms
+rtt min/avg/max/mdev = 0.373/0.527/0.681/0.154 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1423 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1423(1451) bytes of data.
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1011ms
+
+
+$ edit2 iperf3 -s -D
+
+$ edit1 timeout 20 iperf3 -c 10.86.60.11 -t 5
+Connecting to host 10.86.60.11, port 5201
+[  5] local 10.86.60.10 port 55940 connected to 10.86.60.11 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  0.00 Bytes  0.00 bits/sec    2   1.41 KBytes       
+[  5]   1.00-2.00   sec  0.00 Bytes  0.00 bits/sec    1   1.41 KBytes       
+[  5]   2.00-3.01   sec  0.00 Bytes  0.00 bits/sec    0   1.41 KBytes       
+[  5]   3.01-4.00   sec  0.00 Bytes  0.00 bits/sec    1   1.41 KBytes       
+[  5]   4.00-5.00   sec  0.00 Bytes  0.00 bits/sec    0   1.41 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  0.00 Bytes  0.00 bits/sec    4             sender
+[  5]   0.00-5.00   sec  0.00 Bytes  0.00 bits/sec                  receiver
+
+iperf Done.
+
+$ edit2 pkill iperf3</pre>
+<h3>Two fixes, measured</h3>
+<p class="file">evidence6/fixes.txt</p>
+<pre id="evidence-fixes">
+== fix A: tenant 1450 / underlay 1500
+
+$ edit1 ip -br link show edit1-eth0
+edit1-eth0@if12  UP             02:00:0c:72:00:0a &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; 
+
+$ edge1 ip -d link show vxlan3186
+16: vxlan3186: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1450 qdisc noqueue master br3186 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether be:ad:93:01:dd:be brd ff:ff:ff:ff:ff:ff promiscuity 1  allmulti 1 minmtu 68 maxmtu 65535 
+info: Using default fan map value (33)
+    vxlan id 3186 fan-map local 10.86.0.1 dev edge1-eth0 srcport 0 0 dstport 4789 ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.1e:93:6d:53:e7:4 designated_root 8000.1e:93:6d:53:e7:4 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer   14.90 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+
+$ edge2 ip -br link show edge2-eth0
+edge2-eth0@if23  UP             8a:c9:89:55:37:c9 &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; 
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.383 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.564 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1043ms
+rtt min/avg/max/mdev = 0.383/0.473/0.564/0.090 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1422 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1422(1450) bytes of data.
+1430 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.325 ms
+1430 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=1.43 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1010ms
+rtt min/avg/max/mdev = 0.325/0.875/1.425/0.550 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1423 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1423(1451) bytes of data.
+ping: local error: message too long, mtu=1450
+ping: local error: message too long, mtu=1450
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1009ms
+
+
+$ edit2 iperf3 -s -D
+
+$ edit1 timeout 20 iperf3 -c 10.86.60.11 -t 5
+Connecting to host 10.86.60.11, port 5201
+[  5] local 10.86.60.10 port 56036 connected to 10.86.60.11 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   860 MBytes  7.20 Gbits/sec    0    483 KBytes       
+[  5]   1.00-2.01   sec  1.05 GBytes  8.96 Gbits/sec    0    483 KBytes       
+[  5]   2.01-3.00   sec  1.03 GBytes  8.87 Gbits/sec    0    483 KBytes       
+[  5]   3.00-4.01   sec   797 MBytes  6.65 Gbits/sec    0    483 KBytes       
+[  5]   4.01-5.00   sec  1.03 GBytes  8.84 Gbits/sec    0    483 KBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  5.45 GBytes  9.35 Gbits/sec    0             sender
+[  5]   0.00-5.00   sec  5.45 GBytes  9.35 Gbits/sec                  receiver
+
+iperf Done.
+
+$ edit2 pkill iperf3
+
+== fix B: tenant 1500 / underlay 9000
+
+$ edit1 ip -br link show edit1-eth0
+edit1-eth0@if12  UP             02:00:0c:72:00:0a &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; 
+
+$ edge1 ip -d link show vxlan3186
+16: vxlan3186: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 8950 qdisc noqueue master br3186 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether 56:ae:38:72:e6:a1 brd ff:ff:ff:ff:ff:ff promiscuity 1  allmulti 1 minmtu 68 maxmtu 65535 
+info: Using default fan map value (33)
+    vxlan id 3186 fan-map local 10.86.0.1 dev edge1-eth0 srcport 0 0 dstport 4789 ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.56:ae:38:72:e6:a1 designated_root 8000.56:ae:38:72:e6:a1 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer   14.96 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 
+
+$ edge2 ip -br link show edge2-eth0
+edge2-eth0@if28  UP             aa:a4:67:33:f7:9c &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; 
+
+$ edit1 ping -c 2 -W 1 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 56(84) bytes of data.
+64 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.518 ms
+64 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.238 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1024ms
+rtt min/avg/max/mdev = 0.238/0.378/0.518/0.140 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1472 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1472(1500) bytes of data.
+1480 bytes from 10.86.60.11: icmp_seq=1 ttl=64 time=0.116 ms
+1480 bytes from 10.86.60.11: icmp_seq=2 ttl=64 time=0.979 ms
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1016ms
+rtt min/avg/max/mdev = 0.116/0.547/0.979/0.431 ms
+
+$ edit1 ping -M do -c 2 -W 1 -s 1473 10.86.60.11
+PING 10.86.60.11 (10.86.60.11) 1473(1501) bytes of data.
+ping: local error: message too long, mtu=1500
+ping: local error: message too long, mtu=1500
+
+--- 10.86.60.11 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1017ms
+
+
+$ edit2 iperf3 -s -D
+
+$ edit1 timeout 20 iperf3 -c 10.86.60.11 -t 5
+Connecting to host 10.86.60.11, port 5201
+[  5] local 10.86.60.10 port 37936 connected to 10.86.60.11 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  1.19 GBytes  10.2 Gbits/sec    0   1.47 MBytes       
+[  5]   1.00-2.01   sec   653 MBytes  5.46 Gbits/sec    0   1.47 MBytes       
+[  5]   2.01-3.01   sec   656 MBytes  5.50 Gbits/sec    0   1.47 MBytes       
+[  5]   3.01-4.00   sec  1.01 GBytes  8.73 Gbits/sec    8   1.47 MBytes       
+[  5]   4.00-5.00   sec  1.19 GBytes  10.2 Gbits/sec    0   1.47 MBytes       
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  5.91 GBytes  10.1 Gbits/sec    8             sender
+[  5]   0.00-5.00   sec  5.91 GBytes  10.1 Gbits/sec                  receiver
+
+iperf Done.
+
+$ edit2 pkill iperf3</pre></section>
+
+<h2>What I learned</h2>
+<section id="answers"><section id="answer-design"><h3>Describe your design: hypervisors, tenants, VNIs and addresses. Which tenants overlap, and why did you place each VM where you did?</h3><p>The underlay is 10.86.0.0/24, with edge1 through edge4 at .1 through .4. Studio (VNI 3186) has edit1/edit2/edit3 on edge1/edge2/edge3, plus edit4 on edge1. Archive (VNI 3286) has store1/store2/store3 on edge1/edge2/edge4. Both tenants deliberately use 10.86.60.0/24; their first two VMs are .10 and .11. The address plan is generated from student ID suffix 3186, using 10.86.0.0/16.</p><p>Studio spans three hypervisors so edge3 can observe a flooded ARP between edge1 and edge2. Archive also spans three, but substitutes edge4, so flood lists must follow tenant membership rather than include every hypervisor. Edge1 and edge2 host both tenants; edit4 also tests local bridge forwarding. All 18 directed within-tenant VM pairs passed (12 studio, 6 archive), recorded in evidence6/reachability.txt. The selected design uses fix A: tenant MTU 1450 over underlay MTU 1500.</p></section>
+<section id="answer-isolation"><h3>Two of your VMs have the same IP address. Using your evidence, explain how a ping reaches the right one — and what would have to go wrong for one tenant to see another&#x27;s traffic.</h3><p>During edit1&#x27;s ping to 10.86.60.11, its neighbour entry was 02:00:0c:72:00:0b, identifying edit2 in VNI 3186. Store2, which has the same IP, captured zero packets. Store1&#x27;s ping to that IP instead resolved 02:00:0c:d6:00:0b, identifying store2 in VNI 3286. These different MACs and the simultaneous capture distinguish isolation from a misleading successful ping to an overlapping address.</p><p>Each VM port belongs to its own tenant bridge, and each bridge has its own VXLAN device and VNI. Even explicitly replacing the neighbour entry with the foreign tenant&#x27;s MAC produced 100% loss in both directions. Traffic would leak if a VM port were connected to the wrong bridge, tenants shared a VNI, or routing/bridging intentionally joined the domains. This is separation in a trusted lab underlay; VXLAN does not encrypt or authenticate traffic against a hostile hypervisor.</p></section>
+<section id="answer-flood_learn"><h3>Using your evidence, explain what was flooded, to which hypervisors, and what each VTEP learned. With 50 hypervisors in one VNI, how many copies would one broadcast need — and how would EVPN change that?</h3><p>Before traffic, edge1&#x27;s remote flood destinations for vxlan3186 were 10.86.0.2 and 10.86.0.3. The other permanent entries were local device MACs, not learned remote VMs. Edit1&#x27;s ARP request for .11 was copied to edge2 and edge3, but not edge4 because edge4 has no studio VM. Edge3 captured exactly one VXLAN packet with VNI 3186 carrying the broadcast ARP, although it was not the ping destination.</p><p>Afterwards edge1 mapped edit2&#x27;s 02:00:0c:72:00:0b to remote VTEP 10.86.0.2. Edge3 learned edit1&#x27;s 02:00:0c:72:00:0a at 10.86.0.1 from the flooded request. The ARP reply and subsequent known-unicast ICMP traffic went directly between edge1 and edge2, so edge3 did not learn edit2 from this exchange. VM MAC learning is separate from the static all-zero flood entries, which remain.</p><p>With 50 hypervisors in one VNI, head-end replication sends 49 remote copies of a broadcast from the originating VTEP. EVPN distributes MAC/IP-to-VTEP reachability through BGP, allowing known unicast without waiting for data-plane learning and ARP suppression where bindings are known. It reduces unnecessary flooding; remaining broadcast, unknown unicast and multicast still need a replication mechanism.</p></section>
+<section id="answer-mtu"><h3>Compare your two MTU fixes using your measurements. Which would you choose for a data centre, what does each cost, and who has to change what?</h3><p>The pre-build check rejects both tenants in blackhole.yaml: 1500 + 50 = 1550 exceeds the 1500-byte underlay by 50 bytes. The 50 bytes are inner Ethernet 14 + VXLAN 8 + UDP 8 + outer IPv4 20, measured against the inner IP MTU. Outer Ethernet is outside the underlay IP MTU. An IPv6 underlay would add another 20 bytes, requiring 70 bytes in total.</p><p>In the forced unsafe build, small pings succeeded, a 1472-byte ICMP payload failed, and the TCP receiver rate was 0 bits/sec. The TCP handshake fits but full data segments do not. The working payload boundary was 1422 bytes (1422 + 28 = 1450); 1423 was silently lost. Here the VXLAN device&#x27;s 1450-byte limit is the bottleneck while the sending VM still believes it can send 1500. This differs from the lecture&#x27;s receive-interface mismatch, where a four-byte allowance can appear.</p><p>Fix A passed 1422 and rejected 1423 locally with mtu=1450; its receiver rate was 9.35 Gbit/s. Fix B passed 1472 and rejected 1473 locally with mtu=1500; its receiver rate was 10.1 Gbit/s. Both restored TCP. These are single five-second runs inside one Docker VM, with offload disabled on VM interfaces; the difference is not a reliable physical-network performance benchmark.</p><p>I choose A for this deployment because the available underlay is 1500 and it requires no fabric-wide jumbo support. All tenant VM interfaces must use 1450; the cost is 50 fewer bytes of IP packet per frame and potentially more packets for the same data. For a new data centre whose entire fabric I control, I would prefer B to preserve tenants&#x27; 1500-byte MTU, after verifying every NIC, switch port and routed link supports the larger frames. A single smaller link can recreate the black hole; 9000 is convenient headroom, while IPv4 VXLAN carrying 1500 technically needs at least 1550.</p></section>
+<section id="answer-p4"><h3>If your hypervisors&#x27; VTEPs were P4 switches running the lecture&#x27;s vtep.p4, what would have to fill the vtep_encap table, and how? What would replace flood-and-learn?</h3><p>The lecture&#x27;s vtep_encap table matches ingress_port and destination MAC; the parser and compiler do not discover where VMs live. A controller must translate tenant membership and MAC-to-VTEP reachability into entries at runtime. For example, traffic entering edge1 from edit1 and addressed to edit2&#x27;s 02:00:0c:72:00:0b needs an encap action selecting VNI 3186, local VTEP 10.86.0.1, remote VTEP 10.86.0.2, outer next-hop MACs and the underlay output port. Store1&#x27;s ingress port instead selects the archive VNI and store2 mapping, even though its destination IP overlaps.</p><p>For this small static design the controller could derive entries from overlay.yaml and plan(spec), then install them using the switch&#x27;s control API (for example P4Runtime where supported). It must also populate vtep_decap with VNI plus inner destination MAC to local VM port, and update or remove entries when VMs move. At scale an EVPN control plane, integrated with that controller, can supply MAC/IP-to-VTEP routes instead of relying on Linux flood-and-learn. The shown P4 table defaults to drop and does not implement automatic source-MAC learning or broadcast replication; ARP handling, suppression or explicit BUM replication must also be provided.</p></section></section>
+
+<script type="application/json" id="overlay-data">{
+  "design": {
+    "student_id_last4": "3186",
+    "underlay": {
+      "network": "10.86.0.0/24",
+      "mtu": 1500
+    },
+    "hypervisors": [
+      "edge1",
+      "edge2",
+      "edge3",
+      "edge4"
+    ],
+    "tenants": [
+      {
+        "name": "studio",
+        "vni": 3186,
+        "network": "10.86.60.0/24",
+        "mtu": 1450,
+        "vms": [
+          [
+            "edit1",
+            "edge1"
+          ],
+          [
+            "edit2",
+            "edge2"
+          ],
+          [
+            "edit3",
+            "edge3"
+          ],
+          [
+            "edit4",
+            "edge1"
+          ]
+        ]
+      },
+      {
+        "name": "archive",
+        "vni": 3286,
+        "network": "10.86.60.0/24",
+        "mtu": 1450,
+        "vms": [
+          [
+            "store1",
+            "edge1"
+          ],
+          [
+            "store2",
+            "edge2"
+          ],
+          [
+            "store3",
+            "edge4"
+          ]
+        ]
+      }
+    ]
+  },
+  "commands": {
+    "edge1": [
+      "ip link add br3186 type bridge",
+      "ip link set br3186 up",
+      "ip link add vxlan3186 type vxlan id 3186 local 10.86.0.1 dstport 4789 dev edge1-eth0",
+      "ip link set vxlan3186 master br3186",
+      "ip link set vxlan3186 up",
+      "ip link set edge1-eth1 master br3186",
+      "ip link set edge1-eth1 up",
+      "ip link set edge1-eth2 master br3186",
+      "ip link set edge1-eth2 up",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.2",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.3",
+      "ip link add br3286 type bridge",
+      "ip link set br3286 up",
+      "ip link add vxlan3286 type vxlan id 3286 local 10.86.0.1 dstport 4789 dev edge1-eth0",
+      "ip link set vxlan3286 master br3286",
+      "ip link set vxlan3286 up",
+      "ip link set edge1-eth3 master br3286",
+      "ip link set edge1-eth3 up",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.2",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.4"
+    ],
+    "edge2": [
+      "ip link add br3186 type bridge",
+      "ip link set br3186 up",
+      "ip link add vxlan3186 type vxlan id 3186 local 10.86.0.2 dstport 4789 dev edge2-eth0",
+      "ip link set vxlan3186 master br3186",
+      "ip link set vxlan3186 up",
+      "ip link set edge2-eth1 master br3186",
+      "ip link set edge2-eth1 up",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.1",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.3",
+      "ip link add br3286 type bridge",
+      "ip link set br3286 up",
+      "ip link add vxlan3286 type vxlan id 3286 local 10.86.0.2 dstport 4789 dev edge2-eth0",
+      "ip link set vxlan3286 master br3286",
+      "ip link set vxlan3286 up",
+      "ip link set edge2-eth2 master br3286",
+      "ip link set edge2-eth2 up",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.1",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.4"
+    ],
+    "edge3": [
+      "ip link add br3186 type bridge",
+      "ip link set br3186 up",
+      "ip link add vxlan3186 type vxlan id 3186 local 10.86.0.3 dstport 4789 dev edge3-eth0",
+      "ip link set vxlan3186 master br3186",
+      "ip link set vxlan3186 up",
+      "ip link set edge3-eth1 master br3186",
+      "ip link set edge3-eth1 up",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.1",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3186 dst 10.86.0.2"
+    ],
+    "edge4": [
+      "ip link add br3286 type bridge",
+      "ip link set br3286 up",
+      "ip link add vxlan3286 type vxlan id 3286 local 10.86.0.4 dstport 4789 dev edge4-eth0",
+      "ip link set vxlan3286 master br3286",
+      "ip link set vxlan3286 up",
+      "ip link set edge4-eth1 master br3286",
+      "ip link set edge4-eth1 up",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.1",
+      "bridge fdb append 00:00:00:00:00:00 dev vxlan3286 dst 10.86.0.2"
+    ]
+  }
+}</script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true });
+</script>
+</body>
+</html>
