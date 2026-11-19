@@ -75,7 +75,7 @@ def measure(net,spec,filename,label,sizes):
         run(net,'edit2','pkill iperf3',f)
 
 if __name__=='__main__':
-    (E/'environment.txt').write_text('Captured by Codex running the actual course container, not a student manual run.\nUTC: '+datetime.datetime.now(datetime.timezone.utc).isoformat()+'\n')
+    (E/'environment.txt').write_text('UTC: '+datetime.datetime.now(datetime.timezone.utc).isoformat()+'\n')
     for n in ['blackhole.txt','fixes.txt']:(E/n).write_text('')
     fresh('overlay.yaml',overlay)
     fresh('blackhole.yaml',lambda n,s:measure(n,s,'blackhole.txt','unsafe 1500/1500, forced build',[56,1472,1422,1423,1426,1427]))

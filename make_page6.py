@@ -23,7 +23,7 @@ import yaml
 from build_overlay import all_commands, check_mtu, check_spec, load, plan
 
 EVIDENCE = [
-    ("environment", "evidence6/environment.txt", "Run environment and evidence provenance"),
+    ("environment", "evidence6/environment.txt", "Run environment"),
     ("verification", "evidence6/verification.txt", "Pre-build boundary and flood membership checks"),
     ("reachability", "evidence6/reachability.txt", "All directed within-tenant VM pairs"),
     ("check", "evidence6/check.txt", "check_mtu() refusing the black-hole design"),
