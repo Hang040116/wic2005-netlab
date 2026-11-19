@@ -1,0 +1,35 @@
+# Week 6: media studio and archive with intentionally overlapping addresses.
+student_id_last4: '3186'
+underlay:
+  network: 10.86.0.0/24
+  mtu: 9000
+hypervisors:
+- edge1
+- edge2
+- edge3
+- edge4
+tenants:
+- name: studio
+  vni: 3186
+  network: 10.86.60.0/24
+  mtu: 1500
+  vms:
+  - - edit1
+    - edge1
+  - - edit2
+    - edge2
+  - - edit3
+    - edge3
+  - - edit4
+    - edge1
+- name: archive
+  vni: 3286
+  network: 10.86.60.0/24
+  mtu: 1500
+  vms:
+  - - store1
+    - edge1
+  - - store2
+    - edge2
+  - - store3
+    - edge4
