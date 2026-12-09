@@ -1,0 +1,196 @@
+module wic2005-intent {
+  yang-version 1.1;
+  namespace "urn:wic2005:intent";
+  prefix wi;
+
+  import ietf-inet-types {
+    prefix inet;
+    reference
+      "RFC 6991: Common YANG Data Types";
+  }
+
+  organization
+    "WIC2005 Programmable Networks, lab portfolio (student 3186)";
+  contact
+    "Student ID suffix 3186 (full ID deliberately not stored).";
+  description
+    "The intent that sync.py pushes to the Week 7 lab API: the VLANs
+     and the ACL of a small studio network in 10.86.0.0/16.
+
+     Every rule that Week 7's intent.yaml kept in comments is
+     enforced here, so an intent that breaks one is rejected by
+     yanglint before sync.py plans or sends anything.";
+
+  // SCRATCH COPY: a deliberately breaking change (enum icmp removed from protocol), to show that
+  // pyang --check-update-from flags it. Not the submitted module.
+  revision 2026-12-10 {
+    description
+      "Revision 2: optional 'log' flag on ACL entries. Backward
+       compatible: every intent valid under revision 1 is still
+       valid, and means the same (log defaults to false).";
+  }
+  revision 2026-12-09 {
+    description
+      "Initial revision: VLANs and ACL entries from Week 7's
+       intent.yaml, with its comment rules as YANG constraints.";
+  }
+
+  typedef vlan-id {
+    type uint16 {
+      range "2..4094";
+    }
+    description
+      "An IEEE 802.1Q VLAN ID that the intent may manage.
+       VLAN 1 belongs to the API and 4095 is reserved.";
+  }
+
+  typedef name {
+    type string {
+      length "1..32";
+      pattern '[A-Za-z0-9_\-]+';
+    }
+    description
+      "1 to 32 letters, digits, '-' or '_'.";
+  }
+
+  typedef own-prefix {
+    type inet:ipv4-prefix {
+      pattern '10\.86\.[0-9.]+/(1[6-9]|2[0-9]|3[0-2])' {
+        error-message
+          "Addresses must come from this student's block 10.86.0.0/16.";
+      }
+    }
+    description
+      "An IPv4 prefix, always written with a length, inside
+       10.86.0.0/16. inet:ipv4-prefix already requires the
+       '/length' part. The pattern keeps it inside the block: the
+       first two octets are 10.86 and the length is 16 or more, so
+       10.86.0.0/8 (really 10.0.0.0/8) is refused too.";
+  }
+
+  container intent {
+    description
+      "Everything the lab API should hold. Anything on the API
+       that is not here (except VLAN 1) is removed by sync.py.";
+
+    leaf student-id-last4 {
+      type string {
+        pattern '[0-9]{4}';
+      }
+      mandatory true;
+      description
+        "Last four digits of the student ID, never the full ID.";
+    }
+
+    container vlans {
+      description
+        "The VLANs. Each id appears once (it is the key).";
+      list vlan {
+        key "id";
+        min-elements 6;
+        description
+          "One VLAN.";
+        leaf id {
+          type vlan-id;
+          description
+            "The VLAN number, 2 to 4094.";
+        }
+        leaf name {
+          type name;
+          mandatory true;
+          description
+            "The VLAN's name.";
+        }
+      }
+    }
+
+    container acl {
+      must "entry[action = 'permit']" {
+        error-message "The ACL needs at least one permit entry.";
+      }
+      must "entry[action = 'deny']" {
+        error-message "The ACL needs at least one deny entry.";
+      }
+      must "entry[port]" {
+        error-message "The ACL needs at least one entry with a port.";
+      }
+      description
+        "The access control list, evaluated top to bottom.";
+      list entry {
+        key "description";
+        ordered-by user;
+        min-elements 4;
+        description
+          "One ACL entry. The description is the key, so every
+           entry must have one and no two may share it.";
+        leaf description {
+          type string {
+            length "1..max";
+          }
+          description
+            "What the entry is for; unique within the ACL.";
+        }
+        leaf action {
+          type enumeration {
+            enum permit {
+              description
+                "Let matching traffic through.";
+            }
+            enum deny {
+              description
+                "Drop matching traffic.";
+            }
+          }
+          mandatory true;
+          description
+            "What happens to matching traffic.";
+        }
+        leaf src {
+          type own-prefix;
+          mandatory true;
+          description
+            "Source prefix.";
+        }
+        leaf dst {
+          type own-prefix;
+          mandatory true;
+          description
+            "Destination prefix.";
+        }
+        leaf protocol {
+          type enumeration {
+            enum any {
+              description
+                "Any IP protocol.";
+            }
+            enum tcp {
+              description
+                "TCP.";
+            }
+            enum udp {
+              description
+                "UDP.";
+            }
+          }
+          default "any";
+          description
+            "IP protocol to match.";
+        }
+        leaf port {
+          when "../protocol = 'tcp' or ../protocol = 'udp'";
+          type inet:port-number {
+            range "1..65535";
+          }
+          description
+            "Destination port; only for tcp or udp.";
+        }
+        leaf log {
+          type boolean;
+          default "false";
+          description
+            "Log the packets this entry matches (revision 2).";
+        }
+      }
+    }
+  }
+}

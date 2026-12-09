@@ -21,6 +21,12 @@ module wic2005-intent {
      enforced here, so an intent that breaks one is rejected by
      yanglint before sync.py plans or sends anything.";
 
+  revision 2026-12-10 {
+    description
+      "Revision 2: optional 'log' flag on ACL entries. Backward
+       compatible: every intent valid under revision 1 is still
+       valid, and means the same (log defaults to false).";
+  }
   revision 2026-12-09 {
     description
       "Initial revision: VLANs and ACL entries from Week 7's
@@ -179,6 +185,12 @@ module wic2005-intent {
           }
           description
             "Destination port; only for tcp or udp.";
+        }
+        leaf log {
+          type boolean;
+          default "false";
+          description
+            "Log the packets this entry matches (revision 2).";
         }
       }
     }
