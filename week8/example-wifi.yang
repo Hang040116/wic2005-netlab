@@ -1,0 +1,94 @@
+module example-wifi {
+  yang-version 1.1;
+  namespace "urn:example:wifi";
+  prefix wf;
+
+  import example-vlans {
+    prefix vl;
+  }
+
+  description
+    "Teras Hub's Wi-Fi networks, each carried on a VLAN from
+     example-vlans (Week 8 lab, Step 5).";
+
+  revision 2026-12-10 {
+    description
+      "Add max-clients.";
+  }
+  revision 2026-12-09 {
+    description
+      "Initial revision.";
+  }
+
+  container wifi {
+    description
+      "All Wi-Fi networks.";
+    list network {
+      key "ssid";
+      description
+        "One Wi-Fi network (SSID).";
+      must "security = 'open' or passphrase" {
+        error-message "A secured network needs a passphrase.";
+      }
+      leaf ssid {
+        type string {
+          length "1..32";
+        }
+        description
+          "The network name that clients see.";
+      }
+      leaf vlan {
+        type leafref {
+          path "/vl:vlans/vl:vlan/vl:id";
+        }
+        mandatory true;
+        description
+          "The VLAN that carries this network; it must exist.";
+      }
+      leaf security {
+        type enumeration {
+          enum open;
+          enum wpa2-personal;
+          enum wpa3-personal;
+        }
+        default "wpa3-personal";
+        description
+          "How clients authenticate.";
+      }
+      leaf passphrase {
+        type string {
+          length "8..63";
+        }
+        description
+          "Pre-shared key; required unless security is open.";
+      }
+      leaf-list bands {
+        type enumeration {
+          enum 2.4;
+          enum 5;
+          enum 6;
+        }
+        min-elements 1;
+        description
+          "Radio bands in GHz.";
+      }
+      leaf hidden {
+        type boolean;
+        default "false";
+        description
+          "Whether the SSID is broadcast.";
+      }
+      leaf max-clients {
+        type uint16;
+        description
+          "The most devices this network accepts at once.";
+      }
+      leaf clients {
+        type uint32;
+        config false;
+        description
+          "How many devices are connected now, as the device reports it.";
+      }
+    }
+  }
+}
