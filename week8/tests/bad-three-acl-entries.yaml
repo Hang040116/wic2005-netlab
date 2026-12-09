@@ -1,0 +1,17 @@
+# bad-three-acl-entries: good.yaml with one rule broken: only 3 ACL entries (at least 4).
+
+student_id_last4: "3186"
+
+vlans:
+  - {id: 10, name: studio-staff}
+  - {id: 20, name: render-servers}
+  - {id: 30, name: archive}
+  - {id: 40, name: guest-wifi}
+  - {id: 50, name: voip}
+  - {id: 60, name: printers}
+  - {id: 99, name: mgmt}
+
+acl:
+  - {action: deny,   src: 10.86.40.0/24, dst: 10.86.99.0/24, protocol: any,             description: guests-no-mgmt}
+  - {action: permit, src: 10.86.10.0/24, dst: 10.86.20.0/24, protocol: tcp, port: 443, description: staff-to-render-https}
+  - {action: permit, src: 10.86.10.0/24, dst: 10.86.60.0/24, protocol: icmp,            description: staff-ping-printers}

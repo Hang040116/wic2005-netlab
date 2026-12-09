@@ -1,0 +1,21 @@
+# bad-no-permit: good.yaml with one rule broken: no permit entry.
+
+student_id_last4: "3186"
+
+vlans:
+  - {id: 10, name: studio-staff}
+  - {id: 20, name: render-servers}
+  - {id: 30, name: archive}
+  - {id: 40, name: guest-wifi}
+  - {id: 50, name: voip}
+  - {id: 60, name: printers}
+  - {id: 99, name: mgmt}
+
+acl:
+  - {action: deny,   src: 10.86.40.0/24, dst: 10.86.99.0/24, protocol: any,             description: guests-no-mgmt}
+  - {action: deny,   src: 10.86.40.0/24, dst: 10.86.20.0/24, protocol: any,             description: guests-no-render}
+  - {action: deny,   src: 10.86.10.0/24, dst: 10.86.20.0/24, protocol: tcp, port: 443, description: staff-to-render-https}
+  - {action: deny,   src: 10.86.10.0/24, dst: 10.86.30.0/24, protocol: tcp, port: 445, description: staff-to-archive-smb}
+  - {action: deny,   src: 10.86.50.0/24, dst: 10.86.20.10/32, protocol: udp, port: 5060, description: voip-to-sip-server}
+  - {action: deny,   src: 10.86.99.0/24, dst: 10.86.0.0/16, protocol: tcp, port: 22,    description: mgmt-ssh-anywhere}
+  - {action: deny,   src: 10.86.10.0/24, dst: 10.86.60.0/24, protocol: icmp,            description: staff-ping-printers}
