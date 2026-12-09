@@ -1,0 +1,32 @@
+# intent.yaml: what the lab API should hold, for the Week 7 assignment. sync.py makes it so.
+#
+# Student ID suffix 3186, so NN = 86 and every address is in 10.86.0.0/16.
+# Each VLAN N uses the LAN 10.86.N.0/24; VLAN 99 (management) is 10.86.99.0/24.
+#
+# Requirements:
+#   - at least 6 VLANs (ids 2 to 4094 — VLAN 1 belongs to the API), each with a name
+#     (1 to 32 letters, digits, '-' or '_');
+#   - at least 4 ACL entries, on your own addresses (10.86.0.0/16), including at least one
+#     permit and one deny, and at least one with a port (tcp or udp only).
+# Anything on the API that ISN'T here is removed by sync.py (except VLAN 1): this file is the
+# whole truth, like Week 2's network.yaml.
+
+student_id_last4: "3186"
+
+vlans:
+  - {id: 10, name: studio-staff}
+  - {id: 20, name: render-servers}
+  - {id: 30, name: archive}
+  - {id: 40, name: guest-wifi}
+  - {id: 50, name: voip}
+  - {id: 60, name: printers}
+  - {id: 99, name: mgmt}
+
+acl:
+  - {action: deny,   src: 10.86.40.0/24, dst: 10.86.99.0/24, protocol: any,             description: guests-no-mgmt}
+  - {action: deny,   src: 10.86.40.0/24, dst: 10.86.20.0/24, protocol: any,             description: guests-no-render}
+  - {action: permit, src: 10.86.10.0/24, dst: 10.86.20.0/24, protocol: tcp, port: 443, description: staff-to-render-https}
+  - {action: permit, src: 10.86.10.0/24, dst: 10.86.30.0/24, protocol: tcp, port: 445, description: staff-to-archive-smb}
+  - {action: permit, src: 10.86.50.0/24, dst: 10.86.20.10/32, protocol: udp, port: 5060, description: voip-to-sip-server}
+  - {action: permit, src: 10.86.99.0/24, dst: 10.86.0.0/16, protocol: tcp, port: 22,    description: mgmt-ssh-anywhere}
+  - {action: permit, src: 10.86.10.0/24, dst: 10.86.60.0/24, protocol: icmp,            description: staff-ping-printers}
