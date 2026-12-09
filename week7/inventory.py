@@ -51,8 +51,35 @@ class Client:
         """
         if self.token is None:
             self.login()
-        # TODO: your code here
-        raise NotImplementedError("write get_page()")
+        delay, failures = 1.0, 0
+        while True:
+            self.requests += 1
+            try:
+                r = requests.get(url, headers={"Authorization": f"Bearer {self.token}"}, timeout=5)
+            except (requests.ConnectionError, requests.Timeout) as e:
+                r, problem = None, f"no response ({type(e).__name__})"
+            else:
+                problem = None
+            if r is not None and r.ok:
+                return r
+            if r is not None and r.status_code == 401:
+                print("  401: token expired, logging in again")
+                self.login()
+                continue
+            if r is not None and r.status_code == 429:
+                wait = float(r.headers.get("Retry-After", "1"))
+                print(f"  429: waiting {wait:g}s")
+                time.sleep(wait)
+                continue
+            if r is not None and r.status_code != 503:
+                r.raise_for_status()
+            failures += 1
+            if failures >= 6:
+                sys.exit(f"gave up on {url} after {failures} failed tries")
+            pause = delay + random.uniform(0, 0.5)
+            print(f"  {problem or '503'}: retrying in {pause:.1f}s")
+            time.sleep(pause)
+            delay *= 2
 
     def get_all(self, url):
         """Follow the pages from url to the end. Return (all the items, the X-Total-Count header).
@@ -61,7 +88,13 @@ class Client:
         the response's "next" URL until it's null. Read X-Total-Count from the first response.
         """
         items, total = [], None
-        # TODO: your code here
+        while url:
+            r = self.get_page(url)
+            if total is None:
+                total = r.headers.get("X-Total-Count")
+            body = r.json()
+            items.extend(body["items"])
+            url = body.get("next")
         return items, total
 
 
