@@ -1,0 +1,35 @@
+# 1) Revision 2 (optional 'log' leaf on ACL entries) against revision 1 in old/
+$ pyang --strict wic2005-intent.yang
+[exit 0]
+
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang wic2005-intent.yang && echo COMPATIBLE
+COMPATIBLE
+[exit 0]
+
+# 2) Breaking change in scratch/ (enum icmp removed from protocol) against the same old/
+$ diff old/wic2005-intent.yang scratch/wic2005-intent.yang
+23a24,31
+>   // SCRATCH COPY: a deliberately breaking change (enum icmp removed from protocol), to show that
+>   // pyang --check-update-from flags it. Not the submitted module.
+>   revision 2026-12-10 {
+>     description
+>       "Revision 2: optional 'log' flag on ACL entries. Backward
+>        compatible: every intent valid under revision 1 is still
+>        valid, and means the same (log defaults to false).";
+>   }
+166,169d173
+<             enum icmp {
+<               description
+<                 "ICMP.";
+<             }
+181a186,191
+>         }
+>         leaf log {
+>           type boolean;
+>           default "false";
+>           description
+>             "Log the packets this entry matches (revision 2).";
+
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang scratch/wic2005-intent.yang && echo COMPATIBLE
+scratch/wic2005-intent.yang:161: error: the enum 'icmp', defined at old/wic2005-intent.yang:153 is illegally removed
+[exit 1]

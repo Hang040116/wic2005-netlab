@@ -1,0 +1,66 @@
+$ python3 sync.py intent.yaml --dry-run
+VALID: intent.yaml matches wic2005-intent.yang
+logged in as netops
+plan: 14 change(s)
+  ~ rename VLAN 10: studio-staff
+  ~ rename VLAN 20: render-servers
+  + create VLAN 30: archive
+  + create VLAN 40: guest-wifi
+  + create VLAN 50: voip
+  + create VLAN 60: printers
+  ~ rename VLAN 99: mgmt
+  + add ACL entry: deny 10.86.40.0/24 -> 10.86.99.0/24 any (guests-no-mgmt)
+  + add ACL entry: deny 10.86.40.0/24 -> 10.86.20.0/24 any (guests-no-render)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.20.0/24 tcp/443 (staff-to-render-https)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.30.0/24 tcp/445 (staff-to-archive-smb)
+  + add ACL entry: permit 10.86.50.0/24 -> 10.86.20.10/32 udp/5060 (voip-to-sip-server)
+  + add ACL entry: permit 10.86.99.0/24 -> 10.86.0.0/16 tcp/22 (mgmt-ssh-anywhere)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.60.0/24 icmp (staff-ping-printers)
+dry run: nothing changed
+[exit 0]
+
+$ python3 sync.py intent.yaml
+VALID: intent.yaml matches wic2005-intent.yang
+logged in as netops
+plan: 14 change(s)
+  ~ rename VLAN 10: studio-staff
+  ~ rename VLAN 20: render-servers
+  + create VLAN 30: archive
+  + create VLAN 40: guest-wifi
+  + create VLAN 50: voip
+  + create VLAN 60: printers
+  ~ rename VLAN 99: mgmt
+  + add ACL entry: deny 10.86.40.0/24 -> 10.86.99.0/24 any (guests-no-mgmt)
+  + add ACL entry: deny 10.86.40.0/24 -> 10.86.20.0/24 any (guests-no-render)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.20.0/24 tcp/443 (staff-to-render-https)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.30.0/24 tcp/445 (staff-to-archive-smb)
+  + add ACL entry: permit 10.86.50.0/24 -> 10.86.20.10/32 udp/5060 (voip-to-sip-server)
+  + add ACL entry: permit 10.86.99.0/24 -> 10.86.0.0/16 tcp/22 (mgmt-ssh-anywhere)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.60.0/24 icmp (staff-ping-printers)
+  done ~ rename VLAN 10: studio-staff
+  done ~ rename VLAN 20: render-servers
+  done + create VLAN 30: archive
+  done + create VLAN 40: guest-wifi
+  done + create VLAN 50: voip
+  done + create VLAN 60: printers
+  done ~ rename VLAN 99: mgmt
+  done + add ACL entry: deny 10.86.40.0/24 -> 10.86.99.0/24 any (guests-no-mgmt)
+  done + add ACL entry: deny 10.86.40.0/24 -> 10.86.20.0/24 any (guests-no-render)
+  done + add ACL entry: permit 10.86.10.0/24 -> 10.86.20.0/24 tcp/443 (staff-to-render-https)
+  done + add ACL entry: permit 10.86.10.0/24 -> 10.86.30.0/24 tcp/445 (staff-to-archive-smb)
+  done + add ACL entry: permit 10.86.50.0/24 -> 10.86.20.10/32 udp/5060 (voip-to-sip-server)
+  done + add ACL entry: permit 10.86.99.0/24 -> 10.86.0.0/16 tcp/22 (mgmt-ssh-anywhere)
+  done + add ACL entry: permit 10.86.10.0/24 -> 10.86.60.0/24 icmp (staff-ping-printers)
+14 write(s), 22 request(s) in all
+VERIFIED: the API matches the intent
+[exit 0]
+
+# second run: empty plan, no writes
+$ python3 sync.py intent.yaml
+VALID: intent.yaml matches wic2005-intent.yang
+logged in as netops
+plan: 0 change(s) — nothing to do
+0 write(s), 5 request(s) in all
+VERIFIED: the API matches the intent
+[exit 0]
+

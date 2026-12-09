@@ -1,0 +1,10 @@
+# 1) the model: good.yaml with the first entry's src changed to 10.86.40.5/24
+$ python3 validate.py /tmp/host-bits.yaml
+VALID: /tmp/host-bits.yaml matches wic2005-intent.yang
+[exit 0]
+
+# 2) the lab API: POST /api/v1/acl/entries with the same entry
+$ POST {'action': 'deny', 'src': '10.86.40.5/24', 'dst': '10.86.99.0/24', 'protocol': 'any', 'description': 'host-bits-test'}
+422 {
+  "error": "src must be a network in CIDR form, such as 10.0.10.0/24"
+}

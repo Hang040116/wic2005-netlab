@@ -1,0 +1,19 @@
+# sync.py on an invalid intent: it must stop at the model, before any request.
+# 1) with credentials set
+$ python3 sync.py tests/bad-vlan-4095.yaml --dry-run
+INVALID: tests/bad-vlan-4095.yaml breaks wic2005-intent.yang — nothing planned, no request sent.
+libyang err : Unsatisfied range - value "4095" is out of the allowed range. (Data location "/wic2005-intent:intent/vlans/vlan/id", line number 27.)
+[exit 1]
+
+# 2) with no credentials at all: still stops at the model, not at a login error
+$ env -u LAB_USERNAME -u LAB_PASSWORD python3 sync.py tests/bad-vlan-4095.yaml --dry-run
+INVALID: tests/bad-vlan-4095.yaml breaks wic2005-intent.yang — nothing planned, no request sent.
+libyang err : Unsatisfied range - value "4095" is out of the allowed range. (Data location "/wic2005-intent:intent/vlans/vlan/id", line number 27.)
+[exit 1]
+
+# 3) the same with another rule broken, and no credentials
+$ env -u LAB_USERNAME -u LAB_PASSWORD python3 sync.py tests/bad-no-deny.yaml --dry-run
+INVALID: tests/bad-no-deny.yaml breaks wic2005-intent.yang — nothing planned, no request sent.
+libyang err : The ACL needs at least one deny entry. (Data location "/wic2005-intent:intent/acl".)
+[exit 1]
+

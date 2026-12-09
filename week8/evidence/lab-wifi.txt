@@ -1,0 +1,27 @@
+$ pyang --strict old/example-wifi.yang
+[exit 0]
+
+$ yanglint -t config old/example-wifi.yang wifi-good.json
+[exit 0]
+
+$ yanglint -t config old/example-wifi.yang wifi-bad-1.json
+libyang err : A secured network needs a passphrase. (Data location "/example-wifi:wifi/network[ssid='Staff']".)
+YANGLINT[E]: Failed to parse input data file "wifi-bad-1.json".
+[exit 7]
+
+$ yanglint -t config old/example-wifi.yang wifi-bad-2.json
+libyang err : Invalid leafref value "40" - no target instance "/vl:vlans/vl:vlan/vl:id" with the same value. (Data location "/example-wifi:wifi/network[ssid='Cafe-Guest']/vlan".)
+YANGLINT[E]: Failed to parse input data file "wifi-bad-2.json".
+[exit 7]
+
+$ yanglint -t config old/example-wifi.yang wifi-clients.json
+libyang err : Unexpected data state node "clients" found. (Data location "/example-wifi:wifi/network[ssid='Staff']/clients", line number 33.)
+YANGLINT[E]: Failed to parse input data file "wifi-clients.json".
+[exit 7]
+
+$ yanglint old/example-wifi.yang wifi-clients.json
+[exit 0]
+
+$ pyang -P . --check-update-from old/example-wifi.yang example-wifi.yang && echo COMPATIBLE
+COMPATIBLE
+[exit 0]
