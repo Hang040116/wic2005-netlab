@@ -170,8 +170,8 @@ def main():
         page = yaml.safe_load(f)
     last4 = str(spec["student_id_last4"])
 
-    os.makedirs("docs", exist_ok=True)
-    with open("docs/index.html", "w") as f:
+    os.makedirs("../docs", exist_ok=True)
+    with open("../docs/index.html", "w") as f:
         f.write(
             PAGE.format(
                 last4=esc(last4),
@@ -192,7 +192,7 @@ def main():
                 data=json.dumps(spec, indent=2).replace("</", "<\\/"),
             )
         )
-    print("Wrote docs/index.html")
+    print("Wrote ../docs/index.html")
 
 
 if __name__ == "__main__":
