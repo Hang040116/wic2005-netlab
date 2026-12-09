@@ -1,0 +1,56 @@
+PUT /vlans/30 {name: guests}, twice:    201 200
+DELETE /vlans/99, twice:                 204 404
+POST /acl/entries guests-no-ssh, twice:  201 201
+Same POST twice with Idempotency-Key: guests-no-ssh-1:
+HTTP/1.1 201 Created
+Location: /api/v1/acl/entries/3
+HTTP/1.1 201 Created
+Location: /api/v1/acl/entries/3
+Idempotent-Replayed: true
+
+$ curl -s http://api:8000/api/v1/lab/audit
+{
+  "writes": 5,
+  "items": [
+    {
+      "seq": 1,
+      "time": "22:38:18",
+      "method": "PUT",
+      "path": "/api/v1/vlans/30",
+      "status": 201,
+      "change": "created VLAN 30 guests"
+    },
+    {
+      "seq": 2,
+      "time": "22:38:19",
+      "method": "DELETE",
+      "path": "/api/v1/vlans/99",
+      "status": 204,
+      "change": "deleted VLAN 99"
+    },
+    {
+      "seq": 3,
+      "time": "22:38:20",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 1: deny 10.86.30.0/24 \u2192 10.86.20.0/24 tcp/22"
+    },
+    {
+      "seq": 4,
+      "time": "22:38:21",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 2: deny 10.86.30.0/24 \u2192 10.86.20.0/24 tcp/22"
+    },
+    {
+      "seq": 5,
+      "time": "22:38:21",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 3: deny 10.86.30.0/24 \u2192 10.86.20.0/24 tcp/22"
+    }
+  ]
+}

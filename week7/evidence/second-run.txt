@@ -1,0 +1,10 @@
+chaos still on: {"lose_responses":0.3,"errors_503":0.2}
+audit before: 14 write(s)
+$ python3 sync.py intent.yaml
+intent: 7 VLANs, 7 ACL entries
+logged in as netops
+plan: 0 change(s) — nothing to do
+0 write(s), 5 request(s) in all
+VERIFIED: the API matches the intent
+[exit 0]
+audit after: 14 write(s)

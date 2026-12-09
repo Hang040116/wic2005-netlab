@@ -1,0 +1,23 @@
+{
+  "lose_responses": 0.5,
+  "errors_503": 0.0
+}
+
+== retry_naive.py, run 1
+attempt 1: no response (ConnectionError) — trying again
+attempt 2: no response (ConnectionError) — trying again
+attempt 3: 201 Created: {'id': 6, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+audit: 3 write(s): ['added ACL entry 4: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22', 'added ACL entry 5: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22', 'added ACL entry 6: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22']
+== retry_naive.py, run 2
+attempt 1: 201 Created: {'id': 7, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+audit: 1 write(s): ['added ACL entry 7: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22']
+== retry_naive.py, run 3
+attempt 1: 201 Created: {'id': 8, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+audit: 1 write(s): ['added ACL entry 8: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22']
+== retry_naive.py, run 4
+attempt 1: 201 Created: {'id': 9, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+audit: 1 write(s): ['added ACL entry 9: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22']
+== retry_naive.py, run 5
+attempt 1: no response (ConnectionError) — trying again
+attempt 2: 201 Created: {'id': 11, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+audit: 2 write(s): ['added ACL entry 10: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22', 'added ACL entry 11: deny 10.86.30.0/24 → 10.86.20.0/24 tcp/22']

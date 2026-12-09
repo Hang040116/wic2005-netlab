@@ -1,0 +1,19 @@
+{
+  "lose_responses": 0.0,
+  "errors_503": 0.2
+}
+
+logged in as netops
+  429: waiting 1s
+  503: retrying in 1.0s
+  503: retrying in 1.5s
+  503: retrying in 2.4s
+  429: waiting 1s
+  503: retrying in 1.4s
+  429: waiting 1s
+  429: waiting 1s
+286 devices read (the API says 286), in 37 requests; saved devices.json
+  johor: 71
+  kl-hq: 72
+  penang: 71
+  pj-dc: 72

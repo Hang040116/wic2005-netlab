@@ -1,0 +1,62 @@
+chaos: {
+  "lose_responses": 0.5,
+  "errors_503": 0.0
+}
+== retry_safe.py, run 1
+Idempotency-Key 756a671c-9b5e-4c17-afb8-10a1a167b024
+attempt 1: no response (ConnectionError) — trying again
+attempt 2: 201 Created (replayed): {'id': 12, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+$ curl -s http://api:8000/api/v1/lab/audit
+{
+  "writes": 1,
+  "items": [
+    {
+      "seq": 14,
+      "time": "22:38:26",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 12: deny 10.86.30.0/24 \u2192 10.86.20.0/24 tcp/22"
+    }
+  ]
+}
+== retry_safe.py, run 2
+Idempotency-Key 3b8c25c3-0caa-404d-bcc6-85bd44648e38
+attempt 1: no response (ConnectionError) — trying again
+attempt 2: 201 Created (replayed): {'id': 13, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+$ curl -s http://api:8000/api/v1/lab/audit
+{
+  "writes": 1,
+  "items": [
+    {
+      "seq": 15,
+      "time": "22:38:27",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 13: deny 10.86.30.0/24 \u2192 10.86.20.0/24 tcp/22"
+    }
+  ]
+}
+== retry_safe.py, run 3
+Idempotency-Key 6ac1188a-4197-47f0-9cfe-592992dd917d
+attempt 1: 201 Created: {'id': 14, 'action': 'deny', 'src': '10.86.30.0/24', 'dst': '10.86.20.0/24', 'protocol': 'tcp', 'port': 22, 'description': 'guests may not SSH to servers'}
+$ curl -s http://api:8000/api/v1/lab/audit
+{
+  "writes": 1,
+  "items": [
+    {
+      "seq": 16,
+      "time": "22:38:28",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 14: deny 10.86.30.0/24 \u2192 10.86.20.0/24 tcp/22"
+    }
+  ]
+}
+{
+  "lose_responses": 0.0,
+  "errors_503": 0.0
+}
+

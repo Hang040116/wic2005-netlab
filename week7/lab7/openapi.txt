@@ -1,0 +1,13 @@
+devices parameters:
+   limit {"type": "integer", "minimum": 1, "maximum": 50, "default": 20} - 
+   cursor {"type": "string"} - Opaque: take it from the previous page's next URL.
+   site {"enum": ["kl-hq", "pj-dc", "penang", "johor"]} - Only devices at this site.
+methods on /api/v1/acl/entries/{id}: ['GET', 'DELETE']
+Idempotency-Key: A unique key for this change. Retrying with the same key and the same body returns the first result instead of adding the entry again (response header Idempotent-Replayed: true). The same key with a different body is rejected with 422.
+$ curl -s "http://api:8000/api/v1/devices?site=penang&limit=50"   (first 5 of the page shown)
+X-Total-Count: 71
+   {'name': 'sw-penang-001', 'site': 'penang', 'model': 'N9K-C93180YC', 'mgmt_ip': '10.86.202.1', 'os_version': '17.9.1'}
+   {'name': 'sw-penang-002', 'site': 'penang', 'model': 'C9200L-24T', 'mgmt_ip': '10.86.202.2', 'os_version': '17.9.3'}
+   {'name': 'sw-penang-003', 'site': 'penang', 'model': 'ISR4331', 'mgmt_ip': '10.86.202.3', 'os_version': '17.9.4'}
+   {'name': 'sw-penang-004', 'site': 'penang', 'model': 'ISR4331', 'mgmt_ip': '10.86.202.4', 'os_version': '17.9.5'}
+   {'name': 'sw-penang-005', 'site': 'penang', 'model': 'C9300-48P', 'mgmt_ip': '10.86.202.5', 'os_version': '17.5.1'}

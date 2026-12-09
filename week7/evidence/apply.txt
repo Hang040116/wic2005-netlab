@@ -1,0 +1,281 @@
+$ curl -s -X PUT http://api:8000/api/v1/lab/chaos -d {"lose_responses": 0.3, "errors_503": 0.2}
+{
+  "lose_responses": 0.3,
+  "errors_503": 0.2
+}
+
+$ python3 sync.py intent.yaml
+intent: 7 VLANs, 7 ACL entries
+logged in as netops
+plan: 14 change(s)
+  ~ rename VLAN 10: studio-staff
+  ~ rename VLAN 20: render-servers
+  + create VLAN 30: archive
+  + create VLAN 40: guest-wifi
+  + create VLAN 50: voip
+  + create VLAN 60: printers
+  ~ rename VLAN 99: mgmt
+  + add ACL entry: deny 10.86.40.0/24 -> 10.86.99.0/24 any (guests-no-mgmt)
+  + add ACL entry: deny 10.86.40.0/24 -> 10.86.20.0/24 any (guests-no-render)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.20.0/24 tcp/443 (staff-to-render-https)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.30.0/24 tcp/445 (staff-to-archive-smb)
+  + add ACL entry: permit 10.86.50.0/24 -> 10.86.20.10/32 udp/5060 (voip-to-sip-server)
+  + add ACL entry: permit 10.86.99.0/24 -> 10.86.0.0/16 tcp/22 (mgmt-ssh-anywhere)
+  + add ACL entry: permit 10.86.10.0/24 -> 10.86.60.0/24 icmp (staff-ping-printers)
+  done ~ rename VLAN 10: studio-staff
+  PUT /api/v1/vlans/20: no response, retrying in 1.0s
+  done ~ rename VLAN 20: render-servers
+  done + create VLAN 30: archive
+  PUT /api/v1/vlans/40: no response, retrying in 1.3s
+  done + create VLAN 40: guest-wifi
+  done + create VLAN 50: voip
+  PUT /api/v1/vlans/60: no response, retrying in 1.2s
+  PUT /api/v1/vlans/60: no response, retrying in 2.2s
+  done + create VLAN 60: printers
+  done ~ rename VLAN 99: mgmt
+  POST /api/v1/acl/entries: 503, retrying in 1.3s
+  POST /api/v1/acl/entries: no response, retrying in 2.2s
+  done + add ACL entry: deny 10.86.40.0/24 -> 10.86.99.0/24 any (guests-no-mgmt)
+  POST /api/v1/acl/entries: no response, retrying in 1.3s
+  done + add ACL entry: deny 10.86.40.0/24 -> 10.86.20.0/24 any (guests-no-render)
+  done + add ACL entry: permit 10.86.10.0/24 -> 10.86.20.0/24 tcp/443 (staff-to-render-https)
+  POST /api/v1/acl/entries: 503, retrying in 1.1s
+  POST /api/v1/acl/entries: 503, retrying in 2.1s
+  POST /api/v1/acl/entries: 503, retrying in 4.3s
+  POST /api/v1/acl/entries: 503, retrying in 8.3s
+  done + add ACL entry: permit 10.86.10.0/24 -> 10.86.30.0/24 tcp/445 (staff-to-archive-smb)
+  done + add ACL entry: permit 10.86.50.0/24 -> 10.86.20.10/32 udp/5060 (voip-to-sip-server)
+  done + add ACL entry: permit 10.86.99.0/24 -> 10.86.0.0/16 tcp/22 (mgmt-ssh-anywhere)
+  done + add ACL entry: permit 10.86.10.0/24 -> 10.86.60.0/24 icmp (staff-ping-printers)
+  GET /api/v1/vlans: 503, retrying in 1.2s
+14 write(s), 31 request(s) in all
+VERIFIED: the API matches the intent
+[exit 0]
+
+$ curl -s http://api:8000/api/v1/lab/audit
+{
+  "writes": 14,
+  "items": [
+    {
+      "seq": 1,
+      "time": "22:38:57",
+      "method": "PUT",
+      "path": "/api/v1/vlans/10",
+      "status": 200,
+      "change": "set VLAN 10 studio-staff"
+    },
+    {
+      "seq": 2,
+      "time": "22:38:57",
+      "method": "PUT",
+      "path": "/api/v1/vlans/20",
+      "status": 200,
+      "change": "set VLAN 20 render-servers"
+    },
+    {
+      "seq": 3,
+      "time": "22:38:58",
+      "method": "PUT",
+      "path": "/api/v1/vlans/30",
+      "status": 201,
+      "change": "created VLAN 30 archive"
+    },
+    {
+      "seq": 4,
+      "time": "22:38:58",
+      "method": "PUT",
+      "path": "/api/v1/vlans/40",
+      "status": 201,
+      "change": "created VLAN 40 guest-wifi"
+    },
+    {
+      "seq": 5,
+      "time": "22:38:59",
+      "method": "PUT",
+      "path": "/api/v1/vlans/50",
+      "status": 201,
+      "change": "created VLAN 50 voip"
+    },
+    {
+      "seq": 6,
+      "time": "22:38:59",
+      "method": "PUT",
+      "path": "/api/v1/vlans/60",
+      "status": 201,
+      "change": "created VLAN 60 printers"
+    },
+    {
+      "seq": 7,
+      "time": "22:39:02",
+      "method": "PUT",
+      "path": "/api/v1/vlans/99",
+      "status": 200,
+      "change": "set VLAN 99 mgmt"
+    },
+    {
+      "seq": 8,
+      "time": "22:39:04",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 1: deny 10.86.40.0/24 \u2192 10.86.99.0/24 any"
+    },
+    {
+      "seq": 9,
+      "time": "22:39:06",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 2: deny 10.86.40.0/24 \u2192 10.86.20.0/24 any"
+    },
+    {
+      "seq": 10,
+      "time": "22:39:07",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 3: permit 10.86.10.0/24 \u2192 10.86.20.0/24 tcp/443"
+    },
+    {
+      "seq": 11,
+      "time": "22:39:23",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 4: permit 10.86.10.0/24 \u2192 10.86.30.0/24 tcp/445"
+    },
+    {
+      "seq": 12,
+      "time": "22:39:23",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 5: permit 10.86.50.0/24 \u2192 10.86.20.10/32 udp/5060"
+    },
+    {
+      "seq": 13,
+      "time": "22:39:23",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 6: permit 10.86.99.0/24 \u2192 10.86.0.0/16 tcp/22"
+    },
+    {
+      "seq": 14,
+      "time": "22:39:23",
+      "method": "POST",
+      "path": "/api/v1/acl/entries",
+      "status": 201,
+      "change": "added ACL entry 7: permit 10.86.10.0/24 \u2192 10.86.60.0/24 icmp"
+    }
+  ]
+}
+
+$ curl -s http://api:8000/api/v1/vlans
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "default"
+    },
+    {
+      "id": 10,
+      "name": "studio-staff"
+    },
+    {
+      "id": 20,
+      "name": "render-servers"
+    },
+    {
+      "id": 30,
+      "name": "archive"
+    },
+    {
+      "id": 40,
+      "name": "guest-wifi"
+    },
+    {
+      "id": 50,
+      "name": "voip"
+    },
+    {
+      "id": 60,
+      "name": "printers"
+    },
+    {
+      "id": 99,
+      "name": "mgmt"
+    }
+  ],
+  "next": null
+}
+
+$ curl -s http://api:8000/api/v1/acl/entries
+{
+  "items": [
+    {
+      "id": 1,
+      "action": "deny",
+      "src": "10.86.40.0/24",
+      "dst": "10.86.99.0/24",
+      "protocol": "any",
+      "port": null,
+      "description": "guests-no-mgmt"
+    },
+    {
+      "id": 2,
+      "action": "deny",
+      "src": "10.86.40.0/24",
+      "dst": "10.86.20.0/24",
+      "protocol": "any",
+      "port": null,
+      "description": "guests-no-render"
+    },
+    {
+      "id": 3,
+      "action": "permit",
+      "src": "10.86.10.0/24",
+      "dst": "10.86.20.0/24",
+      "protocol": "tcp",
+      "port": 443,
+      "description": "staff-to-render-https"
+    },
+    {
+      "id": 4,
+      "action": "permit",
+      "src": "10.86.10.0/24",
+      "dst": "10.86.30.0/24",
+      "protocol": "tcp",
+      "port": 445,
+      "description": "staff-to-archive-smb"
+    },
+    {
+      "id": 5,
+      "action": "permit",
+      "src": "10.86.50.0/24",
+      "dst": "10.86.20.10/32",
+      "protocol": "udp",
+      "port": 5060,
+      "description": "voip-to-sip-server"
+    },
+    {
+      "id": 6,
+      "action": "permit",
+      "src": "10.86.99.0/24",
+      "dst": "10.86.0.0/16",
+      "protocol": "tcp",
+      "port": 22,
+      "description": "mgmt-ssh-anywhere"
+    },
+    {
+      "id": 7,
+      "action": "permit",
+      "src": "10.86.10.0/24",
+      "dst": "10.86.60.0/24",
+      "protocol": "icmp",
+      "port": null,
+      "description": "staff-ping-printers"
+    }
+  ],
+  "next": null
+}

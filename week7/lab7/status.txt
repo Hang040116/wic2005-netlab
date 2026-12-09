@@ -1,0 +1,110 @@
+$ curl -i http://api:8000/api/v1/vlans   (no token)
+HTTP/1.1 401 Unauthorized
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:11 GMT
+Content-Type: application/json
+Content-Length: 119
+WWW-Authenticate: Bearer realm="labapi"
+
+{
+  "error": "authentication required: log in at POST /api/v1/auth/token, then send 'Authorization: Bearer <token>'"
+}
+
+$ curl -i http://api:8000/api/v1/vlans -H 'Authorization: Bearer $TOKEN'
+HTTP/1.1 200 OK
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:12 GMT
+Content-Type: application/json
+Content-Length: 247
+
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "default"
+    },
+    {
+      "id": 10,
+      "name": "users"
+    },
+    {
+      "id": 20,
+      "name": "servers"
+    },
+    {
+      "id": 99,
+      "name": "old-guest"
+    }
+  ],
+  "next": null
+}
+
+$ 404: curl -i http://api:8000/api/v1/vlans/77
+HTTP/1.1 404 Not Found
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:12 GMT
+Content-Type: application/json
+Content-Length: 35
+
+{
+  "error": "VLAN 77 not found"
+}
+
+$ 405: curl -i -X POST http://api:8000/api/v1/vlans/10
+HTTP/1.1 405 Method Not Allowed
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:13 GMT
+Content-Type: application/json
+Content-Length: 54
+Allow: GET, PUT, PATCH, DELETE
+
+{
+  "error": "POST is not allowed on a single VLAN"
+}
+
+$ 400: curl -i -X POST http://api:8000/api/v1/vlans -d '{"id": 30, "name": guest}'
+HTTP/1.1 400 Bad Request
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:13 GMT
+Content-Type: application/json
+Content-Length: 52
+
+{
+  "error": "the request body is not valid JSON"
+}
+
+$ 422: curl -i -X PUT http://api:8000/api/v1/vlans/5000 -d '{"name": "too-big"}'
+HTTP/1.1 422 Unprocessable Entity
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:14 GMT
+Content-Type: application/json
+Content-Length: 57
+
+{
+  "error": "id must be a VLAN number from 1 to 4094"
+}
+
+$ 409: curl -i -X POST http://api:8000/api/v1/vlans -d '{"id": 10, "name": "users"}'
+HTTP/1.1 409 Conflict
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:14 GMT
+Content-Type: application/json
+Content-Length: 63
+
+{
+  "error": "VLAN 10 already exists: use PUT to replace it"
+}
+
+$ 403: curl -i -X PUT http://api:8000/api/v1/vlans/30 -d '{"name": "guests"}'   (viewer token)
+HTTP/1.1 403 Forbidden
+Server: labapi/1.0 Python/3.12.16
+Date: Wed, 09 Dec 2026 22:38:15 GMT
+Content-Type: application/json
+Content-Length: 46
+
+{
+  "error": "viewer has a read-only token"
+}
+
+$ for i in $(seq 10); do curl -s -o /dev/null -w '%{http_code} ' http://api:8000/api/v1/vlans -H 'Authorization: Bearer $TOKEN'; done
+200 200 200 200 200 429 429 429 429 429 
