@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-python_bin=.venv/bin/python
+python_bin=../.venv/bin/python
 if [[ ! -x "$python_bin" ]]; then
   echo "Python environment missing: $python_bin" >&2
   exit 1
@@ -28,11 +28,8 @@ record_rejection() {
   rm -f "$temporary"
 }
 
-: > evidence/check.txt
-record_rejection evidence/check.txt build_topo.py bad.yaml
-
 : > evidence3/check.txt
 record_rejection evidence3/check.txt build_routed.py loop.yaml
 record_rejection evidence3/check.txt build_routed.py missing.yaml
 
-echo 'Week 2/3 negative checks captured and verified'
+echo 'Week 3 negative checks captured and verified'
