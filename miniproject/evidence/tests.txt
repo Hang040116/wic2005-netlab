@@ -1,0 +1,41 @@
+test_buckets_are_per_client (test_api_guard.GuardTests.test_buckets_are_per_client) ... ok
+test_expiry (test_api_guard.GuardTests.test_expiry) ... ok
+test_file_holds_hashes_only (test_api_guard.GuardTests.test_file_holds_hashes_only) ... ok
+test_hidden_paths (test_api_guard.GuardTests.test_hidden_paths) ... ok
+test_lockout_after_bad_tokens_even_with_good_token (test_api_guard.GuardTests.test_lockout_after_bad_tokens_even_with_good_token) ... ok
+test_missing_token_is_not_counted_as_guessing (test_api_guard.GuardTests.test_missing_token_is_not_counted_as_guessing) ... ok
+test_no_token (test_api_guard.GuardTests.test_no_token) ... ok
+test_rate_limit_and_refill (test_api_guard.GuardTests.test_rate_limit_and_refill) ... ok
+test_read_token_cannot_write (test_api_guard.GuardTests.test_read_token_cannot_write) ... ok
+test_read_token_reads (test_api_guard.GuardTests.test_read_token_reads) ... ok
+test_revoke_takes_effect_without_restart (test_api_guard.GuardTests.test_revoke_takes_effect_without_restart) ... ok
+test_unknown_token (test_api_guard.GuardTests.test_unknown_token) ... ok
+test_write_token_writes (test_api_guard.GuardTests.test_write_token_writes) ... ok
+test_L7_dry_run_changes_nothing_and_spends_no_budget (test_autofix.AutoFixActions.test_L7_dry_run_changes_nothing_and_spends_no_budget) ... ok
+test_L7_kill_switch (test_autofix.AutoFixActions.test_L7_kill_switch) ... ok
+test_failover_changes_only_the_vtep_routes (test_autofix.AutoFixActions.test_failover_changes_only_the_vtep_routes) ... ok
+test_L1_only_paths_from_the_design (test_autofix.AutoFixLimits.test_L1_only_paths_from_the_design) ... ok
+test_L2_all_down_but_path_answers_is_not_a_path_fault (test_autofix.AutoFixLimits.test_L2_all_down_but_path_answers_is_not_a_path_fault) ... ok
+test_L2_application_refusing_is_only_an_alert (test_autofix.AutoFixLimits.test_L2_application_refusing_is_only_an_alert) ... ok
+test_L2_one_blip_resets_the_count (test_autofix.AutoFixLimits.test_L2_one_blip_resets_the_count) ... ok
+test_L2_one_tenant_down_is_not_a_path_fault (test_autofix.AutoFixLimits.test_L2_one_tenant_down_is_not_a_path_fault) ... ok
+test_L2_waits_for_confirmation_then_fails_over (test_autofix.AutoFixLimits.test_L2_waits_for_confirmation_then_fails_over) ... ok
+test_L3_no_healthy_backup_no_change (test_autofix.AutoFixLimits.test_L3_no_healthy_backup_no_change) ... ok
+test_L4_rollback_and_freeze_when_change_does_not_help (test_autofix.AutoFixLimits.test_L4_rollback_and_freeze_when_change_does_not_help) ... ok
+test_L4_verified_when_tenants_recover (test_autofix.AutoFixLimits.test_L4_verified_when_tenants_recover) ... ok
+test_L5_budget_freezes_a_flapping_link (test_autofix.AutoFixLimits.test_L5_budget_freezes_a_flapping_link) ... ok
+test_L5_cooldown_holds_a_change (test_autofix.AutoFixLimits.test_L5_cooldown_holds_a_change) ... ok
+test_L6_failback_only_after_primary_healthy_long_enough (test_autofix.AutoFixLimits.test_L6_failback_only_after_primary_healthy_long_enough) ... ok
+test_L6_primary_flapping_never_fails_back (test_autofix.AutoFixLimits.test_L6_primary_flapping_never_fails_back) ... ok
+test_healthy_does_nothing (test_autofix.AutoFixLimits.test_healthy_does_nothing) ... ok
+test_unknown_or_mixed_path_is_left_alone (test_autofix.AutoFixLimits.test_unknown_or_mixed_path_is_left_alone) ... ok
+test_wrong_tenant_answering_is_an_isolation_alert (test_autofix.AutoFixLimits.test_wrong_tenant_answering_is_an_isolation_alert) ... ok
+test_every_tenant_probe_crosses_the_overlay (test_monitor.Helpers.test_every_tenant_probe_crosses_the_overlay) ... ok
+test_parse_ping (test_monitor.Helpers.test_parse_ping) ... ok
+test_shared_addresses_are_in_different_vnis (test_monitor.Helpers.test_shared_addresses_are_in_different_vnis) ... ok
+test_vni_from_mac (test_monitor.Helpers.test_vni_from_mac) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.008s
+
+OK

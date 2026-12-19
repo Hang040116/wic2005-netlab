@@ -1,0 +1,59 @@
+# Group Design 2, as a stand-in for C5 (monitoring + auto-fix) and C6 (security).
+#
+# This file describes the agreed topology so the stand-in emulation (standin.py) can build it
+# in Mininet. Monitoring, the auto-fix and the security checks read node names, VNIs and
+# addresses from here and act only through netadapter.py, so they can be pointed at the real
+# C2 network by writing a new adapter (see README "Moving to the C2 network").
+#
+# Assumptions, to be checked against C2: VNIs 8010/8020/8030, the /30 underlay links and the
+# VTEP loopbacks 10.80.255.1/.2 are this stand-in's choices; Building is a third overlay VNI.
+name: design2-standin
+underlay:
+  mtu: 1500
+  switches:
+    sw1: {vtep: 10.80.255.1}      # edge VXLAN endpoint
+    sw2: {vtep: 10.80.255.2}      # edge VXLAN endpoint
+    sw3: {}                       # backup path, routes only
+  links:                          # [node, address, node, address]
+    - [sw1, 10.80.0.1/30, sw2, 10.80.0.2/30]     # primary path
+    - [sw1, 10.80.0.5/30, sw3, 10.80.0.6/30]     # backup, first half
+    - [sw3, 10.80.0.9/30, sw2, 10.80.0.10/30]    # backup, second half
+  # Paths between the two VTEPs, in order of preference: the next hop each VTEP uses to
+  # reach the other's loopback. The auto-fix may only choose between these.
+  paths:
+    primary: {sw1: 10.80.0.2, sw2: 10.80.0.1}
+    backup:  {sw1: 10.80.0.6, sw2: 10.80.0.9}
+  # A spare access port on SW3 (e.g. a maintenance laptop or a building contractor's device).
+  # The stand-in plugs a host into it to stand for threat T8 in SECURITY.md; no demo uses it.
+  spare_port: {switch: sw3, switch_addr: 10.80.0.13/30, host: rogue, host_addr: 10.80.0.14/30}
+tenants:
+  - name: startup
+    vni: 8010
+    network: 10.80.10.0/24
+    mtu: 1450
+    hosts:
+      su10: [sw1, 10.80.10.10]
+      su50: [sw2, 10.80.10.50]
+    service: {host: su50, port: 8080}
+  - name: research
+    vni: 8020
+    network: 10.80.10.0/24          # the same addresses as startup, on purpose
+    mtu: 1450
+    hosts:
+      rs10: [sw1, 10.80.10.10]
+      rs50: [sw2, 10.80.10.50]
+    service: {host: rs50, port: 8080}
+  - name: building
+    vni: 8030
+    network: 10.80.30.0/24
+    mtu: 1450
+    hosts:
+      bd10: [sw1, 10.80.30.10]
+      bd50: [sw2, 10.80.30.50]
+    service: {host: bd50, port: 8080}
+# The controller's REST API. Clients reach it through the C6 guard (security/api_guard.py);
+# in the stand-in the API itself is Week 7's labapi.py, run on the host.
+controller_api:
+  url: http://127.0.0.1:8443        # the guard
+  upstream: http://127.0.0.1:8000   # the controller API behind it
+  health_path: /api/v1/vlans

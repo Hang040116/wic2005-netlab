@@ -1,0 +1,31 @@
+{"time": "06:36:29", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 401, "reason": "token required"}
+{"time": "06:36:29", "client": null, "source": "127.0.0.1", "method": "POST", "path": "/api/v1/vlans", "status": 401, "reason": "token required"}
+{"time": "06:36:29", "client": "monitor", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": "monitor", "source": "127.0.0.1", "method": "POST", "path": "/api/v1/vlans", "status": 403, "reason": "monitor has a read token: POST needs write"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "rate limit: 5/s, burst 5"}
+{"time": "06:36:29", "client": "autofix", "source": "127.0.0.1", "method": "PUT", "path": "/api/v1/vlans/77", "status": 201, "reason": "forwarded"}
+{"time": "06:36:29", "client": "monitor", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:29", "client": null, "source": "127.0.0.1", "method": "POST", "path": "/api/v1/auth/token", "status": 403, "reason": "not exposed through the guard"}
+{"time": "06:36:29", "client": null, "source": "127.0.0.1", "method": "PATCH", "path": "/api/v1/lab/chaos", "status": 403, "reason": "not exposed through the guard"}
+{"time": "06:36:29", "client": "old-laptop", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 401, "reason": "token expired"}
+{"time": "06:36:30", "client": "teammate-script", "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 200, "reason": "forwarded"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 401, "reason": "unknown token"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 401, "reason": "unknown token"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 401, "reason": "unknown token"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 401, "reason": "unknown token"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "5 bad tokens in 60s: source locked out for 60s"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "source locked out for 60s after repeated bad tokens"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "source locked out for 60s after repeated bad tokens"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "source locked out for 60s after repeated bad tokens"}
+{"time": "06:36:30", "client": null, "source": "127.0.0.1", "method": "GET", "path": "/api/v1/vlans", "status": 429, "reason": "source locked out for 60s after repeated bad tokens"}

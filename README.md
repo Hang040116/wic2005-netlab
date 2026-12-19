@@ -12,5 +12,6 @@ which GitHub Pages serves.
 | 6 | Tenant overlays (VXLAN) and MTU design | [week6/](week6/) | [page](https://hang040116.github.io/wic2005-netlab/week6/) |
 | 7 | REST API client: make the lab API match an intent, safely under chaos and token expiry | [week7/](week7/) | — |
 | 8 | A YANG schema for the sync intent, gating sync.py | [week8/](week8/) | — |
+| Mini-project | C5 monitoring and guarded auto-fix, C6 threat list and REST API guard (group Design 2) | [miniproject/](miniproject/) | — |
 
 Every folder has a README with how to run it and what its evidence shows.
