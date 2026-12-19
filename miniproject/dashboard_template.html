@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="2">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design 2 monitor: tenants, underlay, auto-fix</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e2e2de; --grid: #ececea;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --link-1: #6a4ce2; --link-2: #ee7fac;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c; --grid: #262626;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --link-1: #9887ef; --link-2: #e24d8b;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c; --grid: #262626;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --link-1: #9887ef; --link-2: #e24d8b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 20px 24px 40px; }
+h1 { font-size: 20px; margin: 0 0 2px; font-weight: 600; }
+h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
+.row { display: grid; gap: 12px; margin-bottom: 12px; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.cards { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.charts { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.label { color: var(--text-secondary); font-size: 12px; }
+.big { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.status i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; margin-top: 8px; }
+.kv span:nth-child(odd) { color: var(--text-secondary); }
+code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 6px 0 4px; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; z-index: 9; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.ev-failover, .ev-failback, .ev-rollback, .ev-frozen { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <h1>Design 2 monitor</h1>
+  <p class="sub" id="sub"></p>
+  <div class="row tiles" id="tiles"></div>
+  <div class="row cards" id="cards"></div>
+  <div class="row charts">
+    <div class="panel"><h2>Round-trip time inside each tenant</h2>
+      <div class="sub">ms, from the tenant's host on SW1 to its host on SW2. A gap means no reply. Dashed lines: auto-fix changes.</div>
+      <div id="c-rtt"></div></div>
+    <div class="panel"><h2>Service state per tenant</h2>
+      <div class="sub">Each reply names its tenant, so "online" means that tenant's own server answered.</div>
+      <div id="c-svc"></div></div>
+    <div class="panel"><h2>Traffic per tenant</h2>
+      <div class="sub">bytes/s sent into each tenant's VXLAN tunnel (both VTEPs).</div>
+      <div id="c-traffic"></div></div>
+    <div class="panel"><h2>Which underlay link carries the overlay</h2>
+      <div class="sub">bytes/s SW1 sends on each link: the primary (to SW2) or the backup (to SW3).</div>
+      <div id="c-links"></div></div>
+  </div>
+  <div class="panel" style="margin-bottom:12px"><h2>Auto-fix decisions</h2>
+    <div class="sub">Every decision other than "all fine" (repeats of the same decision folded), newest first.</div>
+    <div id="events"></div></div>
+  <div class="panel"><details><summary>Table view: every round</summary><div id="table"></div></details></div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = /*DATA*/null;
+(function () {
+  const R = DATA.rounds, last = R[R.length - 1];
+  if (!last) { document.getElementById("sub").textContent = "No measurements yet."; return; }
+  const T = DATA.tenants;
+  const COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
+  const STATUS = { ONLINE: ["var(--good)", "online"], REFUSING: ["var(--warning)", "refusing"],
+    UNREACHABLE: ["var(--critical)", "unreachable"], WRONG_TENANT: ["var(--serious)", "wrong tenant"],
+    OK: ["var(--good)", "OK"], DEGRADED: ["var(--warning)", "degraded"], DOWN: ["var(--critical)", "down"] };
+  const tip = document.getElementById("tip");
+  const el = (tag, attrs, text) => { const e = document.createElement(tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const clock = t => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const status = (state) => { const s = STATUS[state] || ["var(--text-secondary)", state || "-"]; const w = el("span", { class: "status" }); const i = el("i"); i.style.background = s[0]; w.append(i, document.createTextNode(s[1])); return w; };
+  const fmtB = v => v == null ? "-" : v >= 1e6 ? (v / 1e6).toFixed(1) + " MB/s" : v >= 1e3 ? (v / 1e3).toFixed(1) + " kB/s" : v + " B/s";
+
+  document.getElementById("sub").textContent = `${DATA.live ? "Live" : "Recorded run"} · round ${last.round} · ${new Date(last.t * 1000).toLocaleString()} · ${R.length} rounds shown`;
+
+  // ---- tiles
+  const tiles = document.getElementById("tiles");
+  const tile = (label, node, extra) => { const p = el("div", { class: "panel" }); p.append(el("div", { class: "label" }, label)); const b = el("div", { class: "big" }); b.append(node); p.append(b); if (extra) p.append(el("div", { class: "label" }, extra)); tiles.append(p); };
+  const u = last.underlay;
+  const pathState = !u.path_ok[u.path] ? "DOWN" : u.path === "primary" ? "OK" : "DEGRADED";
+  tile("Underlay path SW1↔SW2", status(pathState),
+    `using ${u.path} · primary ${u.path_ok.primary ? "answers" : "FAILING"} · backup ${u.path_ok.backup ? "answers" : "FAILING"}`);
+  const api = last.controller_api;
+  if (api) tile("Controller REST API", status(api.state), `${api.answered_ok}/${api.of} read requests answered · codes ${api.codes.map(c => c == null ? "none" : c).join(" ")}`);
+  const fx = last.autofix;
+  if (fx) tile("Auto-fix", document.createTextNode(fx.decision), fx.reason);
+  const online = T.filter(n => last.tenants[n].service && last.tenants[n].service.state === "ONLINE").length;
+  tile("Tenant services online", document.createTextNode(`${online} of ${T.length}`), T.map(n => `${n}: ${(last.tenants[n].service || {}).state || "-"}`).join(" · "));
+
+  // ---- tenant cards
+  const cards = document.getElementById("cards");
+  T.forEach((n, i) => {
+    const t = last.tenants[n], s = t.service || {}, tgt = Object.values(t.targets)[0] || {};
+    const p = el("div", { class: "panel" });
+    const h = el("h2"); const sw = el("span", { class: "swatch" }); sw.style.background = COLORS[i]; h.append(sw, document.createTextNode(`${n} · VNI ${t.vni}`)); p.append(h);
+    p.append(status(s.state));
+    const kv = el("div", { class: "kv" });
+    const add = (k, v) => { kv.append(el("span", null, k), el("span", null, v)); };
+    add("loss / RTT", `${Math.round(t.loss * 100)}% / ${t.rtt_ms == null ? "no reply" : t.rtt_ms + " ms"}`);
+    add("service", s.http ? `HTTP ${s.http} in ${s.ms} ms` : (s.error || "-"));
+    add("answered by", s.served_by ? `tenant "${s.served_by}"` : "-");
+    add("MAC that replied", tgt.mac ? `${tgt.mac} (VNI ${tgt.mac_vni}${t.identity_ok ? ", matches" : ", MISMATCH"})` : "-");
+    add("traffic", fmtB(t.traffic_Bps));
+    p.append(kv); cards.append(p);
+  });
+
+  // ---- line chart with crosshair tooltip
+  const EV = DATA.events.filter(e => ["failover", "failback", "rollback"].includes(e.decision));
+  function lineChart(id, series, fmt) {
+    const host = document.getElementById(id);
+    const W = 520, H = 210, m = { l: 64, r: 84, t: 18, b: 22 };
+    const xs = R.map(r => r.t), x0 = xs[0], x1 = Math.max(xs[xs.length - 1], x0 + 1);
+    const vals = series.flatMap(s => s.values.filter(v => v != null));
+    const ymax = Math.max(1e-9, ...vals) * 1.15;
+    const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+    const leg = el("div", { class: "legend" });
+    series.forEach(s => { const it = el("span"); const sw = el("span", { class: "swatch" }); sw.style.background = s.color; it.append(sw, document.createTextNode(s.name)); leg.append(it); });
+    host.append(leg);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": id });
+    for (let k = 0; k <= 4; k++) { const v = ymax / 1.15 * k / 4, y = Y(v);
+      svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: "var(--grid)" }));
+      const tx = svgEl("text", { x: m.l - 6, y: y + 4, "text-anchor": "end" }); tx.textContent = fmt(v); svg.append(tx); }
+    [x0, x1].forEach((t, k) => { const tx = svgEl("text", { x: X(t), y: H - 6, "text-anchor": k ? "end" : "start" }); tx.textContent = clock(t); svg.append(tx); });
+    EV.forEach((e, k) => { if (e.t >= x0) { svg.append(svgEl("line", { x1: X(e.t), x2: X(e.t), y1: m.t - 6, y2: H - m.b, stroke: "var(--text-secondary)", "stroke-dasharray": "3 3" }));
+      const tx = svgEl("text", { x: X(e.t) + 3, y: k % 2 ? m.t + 6 : m.t - 6 }); tx.textContent = e.decision; svg.append(tx); } });
+    const ends = [];
+    series.forEach(s => {
+      let d = "", pen = false;
+      s.values.forEach((v, k) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(xs[k]).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+      svg.append(svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      let k = s.values.length - 1; while (k >= 0 && s.values[k] == null) k--;
+      if (k >= 0) ends.push({ y: Y(s.values[k]), name: s.name });
+    });
+    ends.sort((a, b) => a.y - b.y); for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 12);
+    const over = ends.length ? ends[ends.length - 1].y - (H - m.b - 4) : 0; if (over > 0) ends.forEach(e => { e.y -= over; });
+    ends.forEach(e => { const tx = svgEl("text", { x: W - m.r + 6, y: e.y + 4 }); tx.textContent = e.name; tx.style.fill = "var(--text-primary)"; svg.append(tx); });
+    const cross = svgEl("line", { y1: m.t, y2: H - m.b, stroke: "var(--text-secondary)", visibility: "hidden" }); svg.append(cross);
+    const hit = svgEl("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }); svg.append(hit);
+    hit.addEventListener("mousemove", ev => {
+      const b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * W;
+      let k = 0; xs.forEach((t, j) => { if (Math.abs(X(t) - px) < Math.abs(X(xs[k]) - px)) k = j; });
+      cross.setAttribute("x1", X(xs[k])); cross.setAttribute("x2", X(xs[k])); cross.setAttribute("visibility", "visible");
+      tip.replaceChildren(el("div", { class: "label" }, `round ${R[k].round} · ${clock(xs[k])}${R[k].phase ? " · " + R[k].phase : ""}`));
+      series.forEach(s => { const d = el("div"); const sw = el("span", { class: "swatch" }); sw.style.background = s.color; d.append(sw, document.createTextNode(`${s.name}: ${s.values[k] == null ? "no reply" : fmt(s.values[k])}`)); tip.append(d); });
+      tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 10) + "px";
+    });
+    hit.addEventListener("mouseleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+    host.append(svg);
+  }
+  lineChart("c-rtt", T.map((n, i) => ({ name: n, color: COLORS[i], values: R.map(r => r.tenants[n] && r.tenants[n].rtt_ms) })), v => v.toFixed(2));
+  lineChart("c-traffic", T.map((n, i) => ({ name: n, color: COLORS[i], values: R.map(r => r.tenants[n] && r.tenants[n].traffic_Bps) })), fmtB);
+  const linkKeys = Object.keys(last.underlay.links_Bps || {}).filter(k => k.startsWith("sw1/"));
+  lineChart("c-links", linkKeys.map((k, i) => ({ name: k.split("/")[1] + (i === 0 ? "" : ""), color: i ? "var(--link-2)" : "var(--link-1)", values: R.map(r => (r.underlay.links_Bps[k] || {}).tx_Bps ?? null) })), fmtB);
+
+  // ---- service state strip
+  (function () {
+    const host = document.getElementById("c-svc"), W = 520, rowH = 26, m = { l: 76, r: 8, t: 4 };
+    const leg = el("div", { class: "legend" });
+    ["ONLINE", "REFUSING", "UNREACHABLE", "WRONG_TENANT"].forEach(s => leg.append(status(s)));
+    host.append(leg);
+    const H = m.t + T.length * rowH + 20, cw = (W - m.l - m.r) / R.length;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "service state per tenant" });
+    T.forEach((n, i) => {
+      const y = m.t + i * rowH;
+      const tx = svgEl("text", { x: m.l - 8, y: y + rowH / 2 + 4, "text-anchor": "end" }); tx.textContent = n; tx.style.fill = "var(--text-primary)"; svg.append(tx);
+      R.forEach((r, k) => {
+        const s = (r.tenants[n] && r.tenants[n].service) || {};
+        const c = svgEl("rect", { x: m.l + k * cw + 1, y: y + 3, width: Math.max(1, cw - 2), height: rowH - 6, rx: 2, fill: (STATUS[s.state] || ["var(--grid)"])[0] });
+        c.addEventListener("mousemove", ev => { tip.replaceChildren(el("div", { class: "label" }, `round ${r.round} · ${clock(r.t)}${r.phase ? " · " + r.phase : ""}`), el("div", null, `${n}: ${(STATUS[s.state] || [0, s.state])[1]}${s.http ? " (HTTP " + s.http + ")" : ""}`), el("div", { class: "label" }, s.served_by ? `answered by tenant "${s.served_by}"` : (s.error || ""))); tip.style.display = "block"; tip.style.left = (ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 10) + "px"; });
+        c.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+        svg.append(c);
+      });
+    });
+    const t0 = svgEl("text", { x: m.l, y: H - 4 }); t0.textContent = clock(R[0].t); svg.append(t0);
+    const t1 = svgEl("text", { x: W - m.r, y: H - 4, "text-anchor": "end" }); t1.textContent = clock(last.t); svg.append(t1);
+    host.append(svg);
+  })();
+
+  // ---- events
+  const evHost = document.getElementById("events");
+  if (!DATA.events.length) evHost.append(el("div", { class: "label" }, "None yet."));
+  else {
+    const tb = el("table"); const hr = el("tr"); ["round", "time", "decision", "reason"].forEach(h => hr.append(el("th", null, h))); tb.append(hr);
+    DATA.events.slice().reverse().slice(0, 40).forEach(e => { const tr = el("tr"); tr.append(el("td", null, e.round), el("td", null, clock(e.t)), el("td", { class: "ev-" + e.decision }, e.decision + (e.target ? " → " + e.target : "")), el("td", null, e.reason)); tb.append(tr); });
+    evHost.append(tb);
+  }
+
+  // ---- table view
+  const tb = el("table"); const hr = el("tr");
+  ["round", "time", "phase", "path", "API"].concat(T.flatMap(n => [`${n} loss`, `${n} rtt`, `${n} service`])).concat(["auto-fix"]).forEach(h => hr.append(el("th", null, h))); tb.append(hr);
+  R.slice().reverse().forEach(r => { const tr = el("tr");
+    [r.round, clock(r.t), r.phase || "-", r.underlay.path, r.controller_api ? r.controller_api.state : "-"].concat(T.flatMap(n => { const t = r.tenants[n] || {}; return [Math.round((t.loss || 0) * 100) + "%", t.rtt_ms ?? "-", (t.service || {}).state || "-"]; })).concat([r.autofix ? r.autofix.decision : "-"]).forEach(v => tr.append(el("td", null, v)));
+    tb.append(tr); });
+  document.getElementById("table").append(tb);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+======================================================================
+A. The controller API on its own (labapi.py, default settings)
+======================================================================
+
+A1  A leaked controller password (netops) is all it takes to change the network:
+    login with the leaked password -> token; POST /api/v1/vlans {id 666} -> 201
+
+A2  Password guessing is never slowed down (20 wrong passwords for netops):
+    401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401
+    ... and the 21st try, with the right password: 200. Nothing noticed the 20 failures.
+
+A3  Everyone shares one account, so one client flooding with it starves the rest:
+    flood of 12 GETs with the shared token: 200 200 200 429 429 429 429 429 429 429 429 429
+    the auto-fix, using the same shared account, now tries its change: 429
+
+======================================================================
+B. The same API behind the guard (security/api_guard.py)
+======================================================================
+    tokens issued: monitor (read, 5/s burst 5), autofix (write, 1/s burst 2),
+    teammate-script (read), old-laptop (read, expired an hour ago)
+
+B1  No token:
+    GET /api/v1/vlans, no token -> 401
+    POST /api/v1/vlans, no token -> 401
+
+B2  The monitor's token can read, but cannot change anything:
+    GET /api/v1/vlans (monitor) -> 200: 4 VLANs
+    POST /api/v1/vlans (monitor) -> 403: monitor has a read token: POST needs write
+
+B3  The teammate's script runs away and floods; the auto-fix still gets through:
+    12 GETs at once with teammate-script's token: 200 200 200 200 200 429 429 429 429 429 429 429
+    meanwhile the auto-fix's write token: PUT /api/v1/vlans/77 -> 201
+    and the monitor's token: GET /api/v1/vlans -> 200
+
+B4  The controller's own login and the lab controls are not exposed:
+    POST /api/v1/auth/token (netops password) -> 403
+    PATCH /api/v1/lab/chaos (with the write token) -> 403
+
+B5  Expired and revoked tokens:
+    old-laptop (expired) GET -> 401
+    teammate-script before revoking: GET -> 200
+    teammate-script right after `api_guard.py revoke` (no restart): GET -> 401
+
+B6  Guessing tokens from one address: locked out at the 5th bad token in 60 s
+    (the revoked token tried in B5 already counts as one)
+    7 made-up tokens: 401 401 401 429 429 429 429
+    then a REAL token from the same address -> 429: source locked out for 60s after repeated bad tokens
+
+B7  What is left to steal, and what reached the controller:
+    token file: 3 entries, fields ['burst', 'expires', 'issued', 'rate', 'scope', 'sha256']; plaintext tokens found in it: 0
+    controller audit: 1 write(s): PUT /api/v1/vlans/77 -> 201
+    guard audit: 31 requests: {'401': 7, 'forwarded': 9, '403': 3, '429': 12}

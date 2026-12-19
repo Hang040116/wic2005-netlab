@@ -1,0 +1,371 @@
+Design 2 stand-in:
+  VTEP sw1 10.80.255.1
+  VTEP sw2 10.80.255.2
+  tenant startup VNI 8010 10.80.10.0/24: su10 10.80.10.10 on sw1, su50 10.80.10.50 on sw2
+  tenant research VNI 8020 10.80.10.0/24: rs10 10.80.10.10 on sw1, rs50 10.80.10.50 on sw2
+  tenant building VNI 8030 10.80.30.0/24: bd10 10.80.30.10 on sw1, bd50 10.80.30.50 on sw2
+
+===== phase: 1 baseline =====
+round 1  2026-12-19T04:39:53Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.196  ONLINE       startup    02:00:1f:4a:00:32        -
+  research   8020    0%   0.038  ONLINE       research   02:00:1f:54:00:32        -
+  building   8030    0%   0.315  ONLINE       building   02:00:1f:5e:00:32        -
+auto-fix: ok: all tenants reachable on the primary path
+round 2  2026-12-19T04:39:55Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.045  ONLINE       startup    02:00:1f:4a:00:32    24212
+  research   8020    0%   0.046  ONLINE       research   02:00:1f:54:00:32     4193
+  building   8030    0%   0.044  ONLINE       building   02:00:1f:5e:00:32      751
+auto-fix: ok: all tenants reachable on the primary path
+round 3  2026-12-19T04:39:57Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.051  ONLINE       startup    02:00:1f:4a:00:32    24789
+  research   8020    0%   0.045  ONLINE       research   02:00:1f:54:00:32     4187
+  building   8030    0%   0.042  ONLINE       building   02:00:1f:5e:00:32      749
+auto-fix: ok: all tenants reachable on the primary path
+round 4  2026-12-19T04:39:59Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.056  ONLINE       startup    02:00:1f:4a:00:32    24565
+  research   8020    0%   0.067  ONLINE       research   02:00:1f:54:00:32     4149
+  building   8030    0%   0.035  ONLINE       building   02:00:1f:5e:00:32      742
+auto-fix: ok: all tenants reachable on the primary path
+round 5  2026-12-19T04:40:01Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%    0.07  ONLINE       startup    02:00:1f:4a:00:32    24118
+  research   8020    0%   0.036  ONLINE       research   02:00:1f:54:00:32     3749
+  building   8030    0%   0.042  ONLINE       building   02:00:1f:5e:00:32      748
+auto-fix: ok: all tenants reachable on the primary path
+
+>>> controller API set to refuse 90% of requests (labapi chaos errors_503=0.9)
+
+===== phase: 2 api-refusing =====
+round 6  2026-12-19T04:40:03Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: REFUSING (0/3 answered; codes [503, 503, 503])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.064  ONLINE       startup    02:00:1f:4a:00:32    24053
+  research   8020    0%   0.057  ONLINE       research   02:00:1f:54:00:32     4167
+  building   8030    0%   0.035  ONLINE       building   02:00:1f:5e:00:32      747
+auto-fix: ok: all tenants reachable on the primary path
+round 7  2026-12-19T04:40:05Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: REFUSING (0/3 answered; codes [503, 503, 503])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.039  ONLINE       startup    02:00:1f:4a:00:32    24091
+  research   8020    0%   0.027  ONLINE       research   02:00:1f:54:00:32     4173
+  building   8030    0%   0.032  ONLINE       building   02:00:1f:5e:00:32      747
+auto-fix: ok: all tenants reachable on the primary path
+round 8  2026-12-19T04:40:07Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: REFUSING (0/3 answered; codes [503, 503, 503])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.039  ONLINE       startup    02:00:1f:4a:00:32    24666
+  research   8020    0%   0.043  ONLINE       research   02:00:1f:54:00:32     4167
+  building   8030    0%   0.042  ONLINE       building   02:00:1f:5e:00:32      747
+auto-fix: ok: all tenants reachable on the primary path
+round 9  2026-12-19T04:40:09Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: DEGRADED (1/3 answered; codes [503, 503, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%    0.05  ONLINE       startup    02:00:1f:4a:00:32    24109
+  research   8020    0%   0.048  ONLINE       research   02:00:1f:54:00:32     3747
+  building   8030    0%   0.045  ONLINE       building   02:00:1f:5e:00:32      748
+auto-fix: ok: all tenants reachable on the primary path
+round 10  2026-12-19T04:40:11Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: DEGRADED (1/3 answered; codes [503, 503, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.051  ONLINE       startup    02:00:1f:4a:00:32    24653
+  research   8020    0%   0.055  ONLINE       research   02:00:1f:54:00:32     4165
+  building   8030    0%    0.04  ONLINE       building   02:00:1f:5e:00:32      745
+auto-fix: ok: all tenants reachable on the primary path
+
+>>> Building's service set to answer 503 (touch /tmp/refuse-building)
+
+===== phase: 3 building-refuses =====
+round 11  2026-12-19T04:40:13Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%    0.05  ONLINE       startup    02:00:1f:4a:00:32    24066
+  research   8020    0%   0.068  ONLINE       research   02:00:1f:54:00:32     4169
+  building   8030    0%   0.035  REFUSING     building   02:00:1f:5e:00:32      758
+auto-fix: alert: service of building not online but its network is reachable: application fault, no network change
+round 12  2026-12-19T04:40:15Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.052  ONLINE       startup    02:00:1f:4a:00:32    24047
+  research   8020    0%   0.047  ONLINE       research   02:00:1f:54:00:32     4165
+  building   8030    0%   0.048  REFUSING     building   02:00:1f:5e:00:32      758
+auto-fix: alert: service of building not online but its network is reachable: application fault, no network change
+round 13  2026-12-19T04:40:17Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.054  ONLINE       startup    02:00:1f:4a:00:32    24625
+  research   8020    0%   0.037  ONLINE       research   02:00:1f:54:00:32     4159
+  building   8030    0%   0.047  REFUSING     building   02:00:1f:5e:00:32      756
+auto-fix: alert: service of building not online but its network is reachable: application fault, no network change
+round 14  2026-12-19T04:40:19Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%    0.08  ONLINE       startup    02:00:1f:4a:00:32    24675
+  research   8020    0%   0.065  ONLINE       research   02:00:1f:54:00:32     3741
+  building   8030    0%   0.058  REFUSING     building   02:00:1f:5e:00:32      758
+auto-fix: alert: service of building not online but its network is reachable: application fault, no network change
+
+>>> grey failure: the SW1-SW2 link drops every packet but stays up
+
+===== phase: 4 primary-grey =====
+round 15  2026-12-19T04:40:23Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                     7604
+  research   8020  100%       -  UNREACHABLE  -          -                     1136
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: watching: every tenant failing and primary path failing (1/3)
+round 16  2026-12-19T04:40:26Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: watching: every tenant failing and primary path failing (2/3)
+round 17  2026-12-19T04:40:29Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: failover: every tenant failing for 3 rounds, primary failing, backup answers
+round 18  2026-12-19T04:40:31Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.085  ONLINE       startup    02:00:1f:4a:00:32    22804
+  research   8020    0%   0.078  ONLINE       research   02:00:1f:54:00:32     4364
+  building   8030    0%   0.052  ONLINE       building   02:00:1f:5e:00:32      983
+auto-fix: verified: all tenants recovered on backup after 1 round(s)
+
+===== phase: 4 primary-grey =====
+round 19  2026-12-19T04:40:32Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%    0.08  ONLINE       startup    02:00:1f:4a:00:32    24602
+  research   8020    0%   0.081  ONLINE       research   02:00:1f:54:00:32     4395
+  building   8030    0%   0.061  ONLINE       building   02:00:1f:5e:00:32      991
+auto-fix: ok: on backup; primary healthy 0/5
+round 20  2026-12-19T04:40:34Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.085  ONLINE       startup    02:00:1f:4a:00:32    24034
+  research   8020    0%   0.082  ONLINE       research   02:00:1f:54:00:32     3736
+  building   8030    0%   0.077  ONLINE       building   02:00:1f:5e:00:32      745
+auto-fix: ok: on backup; primary healthy 0/5
+round 21  2026-12-19T04:40:36Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.086  ONLINE       startup    02:00:1f:4a:00:32    24099
+  research   8020    0%   0.079  ONLINE       research   02:00:1f:54:00:32     4171
+  building   8030    0%   0.063  ONLINE       building   02:00:1f:5e:00:32      747
+auto-fix: ok: on backup; primary healthy 0/5
+
+>>> SW1-SW2 link repaired
+
+===== phase: 5 primary-repaired =====
+round 22  2026-12-19T04:40:37Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.067  ONLINE       startup    02:00:1f:4a:00:32    25308
+  research   8020    0%   0.065  ONLINE       research   02:00:1f:54:00:32     4914
+  building   8030    0%   0.067  ONLINE       building   02:00:1f:5e:00:32     1272
+auto-fix: ok: on backup; primary healthy 1/5
+round 23  2026-12-19T04:40:39Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.059  ONLINE       startup    02:00:1f:4a:00:32    24606
+  research   8020    0%   0.077  ONLINE       research   02:00:1f:54:00:32     4157
+  building   8030    0%   0.047  ONLINE       building   02:00:1f:5e:00:32      745
+auto-fix: ok: on backup; primary healthy 2/5
+round 24  2026-12-19T04:40:41Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.051  ONLINE       startup    02:00:1f:4a:00:32    24173
+  research   8020    0%   0.068  ONLINE       research   02:00:1f:54:00:32     3757
+  building   8030    0%   0.039  ONLINE       building   02:00:1f:5e:00:32      750
+auto-fix: ok: on backup; primary healthy 3/5
+round 25  2026-12-19T04:40:43Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.065  ONLINE       startup    02:00:1f:4a:00:32    23996
+  research   8020    0%   0.064  ONLINE       research   02:00:1f:54:00:32     4157
+  building   8030    0%   0.084  ONLINE       building   02:00:1f:5e:00:32      745
+auto-fix: ok: on backup; primary healthy 4/5
+round 26  2026-12-19T04:40:45Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.082  ONLINE       startup    02:00:1f:4a:00:32    24115
+  research   8020    0%   0.074  ONLINE       research   02:00:1f:54:00:32     4177
+  building   8030    0%   0.064  ONLINE       building   02:00:1f:5e:00:32      749
+auto-fix: held: would fail back, but cooldown: last change 16s ago (< 20s)
+round 27  2026-12-19T04:40:47Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.067  ONLINE       startup    02:00:1f:4a:00:32    24008
+  research   8020    0%   0.077  ONLINE       research   02:00:1f:54:00:32     4159
+  building   8030    0%   0.059  ONLINE       building   02:00:1f:5e:00:32      745
+auto-fix: held: would fail back, but cooldown: last change 18s ago (< 20s)
+round 28  2026-12-19T04:40:49Z  underlay path: BACKUP  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.074  ONLINE       startup    02:00:1f:4a:00:32    24696
+  research   8020    0%   0.072  ONLINE       research   02:00:1f:54:00:32     3957
+  building   8030    0%   0.046  ONLINE       building   02:00:1f:5e:00:32      747
+auto-fix: failback: primary healthy for 7 rounds in a row
+round 29  2026-12-19T04:40:51Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.087  ONLINE       startup    02:00:1f:4a:00:32    24744
+  research   8020    0%   0.055  ONLINE       research   02:00:1f:54:00:32     3965
+  building   8030    0%   0.046  ONLINE       building   02:00:1f:5e:00:32      749
+auto-fix: verified: all tenants recovered on primary after 1 round(s)
+
+===== phase: 5 primary-repaired =====
+round 30  2026-12-19T04:40:52Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.072  ONLINE       startup    02:00:1f:4a:00:32    24578
+  research   8020    0%   0.067  ONLINE       research   02:00:1f:54:00:32     6484
+  building   8030    0%   0.051  ONLINE       building   02:00:1f:5e:00:32     2666
+auto-fix: ok: all tenants reachable on the primary path
+round 31  2026-12-19T04:40:54Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%    0.07  ONLINE       startup    02:00:1f:4a:00:32    24008
+  research   8020    0%   0.065  ONLINE       research   02:00:1f:54:00:32     3945
+  building   8030    0%   0.058  ONLINE       building   02:00:1f:5e:00:32      745
+auto-fix: ok: all tenants reachable on the primary path
+
+>>> primary AND backup both failing (SW1-SW2 and SW1-SW3)
+
+===== phase: 6 both-paths-bad =====
+round 32  2026-12-19T04:40:59Z  underlay path: PRIMARY  (primary FAILING, backup FAILING)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                     8138
+  research   8020  100%       -  UNREACHABLE  -          -                     1134
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: watching: every tenant failing and primary path failing (1/3)
+round 33  2026-12-19T04:41:02Z  underlay path: PRIMARY  (primary FAILING, backup FAILING)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: watching: every tenant failing and primary path failing (2/3)
+round 34  2026-12-19T04:41:05Z  underlay path: PRIMARY  (primary FAILING, backup FAILING)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: alert: primary failing and no other path answers: no safe change
+round 35  2026-12-19T04:41:08Z  underlay path: PRIMARY  (primary FAILING, backup FAILING)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: alert: primary failing and no other path answers: no safe change
+round 36  2026-12-19T04:41:11Z  underlay path: PRIMARY  (primary FAILING, backup FAILING)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: alert: primary failing and no other path answers: no safe change
+
+===== phase: 6 both-paths-bad =====
+round 37  2026-12-19T04:41:12Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.067  ONLINE       startup    02:00:1f:4a:00:32    22149
+  research   8020    0%   0.055  ONLINE       research   02:00:1f:54:00:32     4068
+  building   8030    0%   0.042  ONLINE       building   02:00:1f:5e:00:32     1896
+auto-fix: ok: all tenants reachable on the primary path
+round 38  2026-12-19T04:41:14Z  underlay path: PRIMARY  (primary ok, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010    0%   0.064  ONLINE       startup    02:00:1f:4a:00:32    24698
+  research   8020    0%   0.042  ONLINE       research   02:00:1f:54:00:32     4171
+  building   8030    0%    0.04  ONLINE       building   02:00:1f:5e:00:32      747
+auto-fix: ok: all tenants reachable on the primary path
+
+>>> SW3 silently stops forwarding (its links still answer), then the primary fails again
+
+===== phase: 7 bad-backup =====
+round 39  2026-12-19T04:41:18Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                     7616
+  research   8020  100%       -  UNREACHABLE  -          -                     1138
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: watching: every tenant failing and primary path failing (1/3)
+round 40  2026-12-19T04:41:21Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: watching: every tenant failing and primary path failing (2/3)
+round 41  2026-12-19T04:41:24Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: failover: every tenant failing for 3 rounds, primary failing, backup answers
+round 42  2026-12-19T04:41:27Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                    11787
+  research   8020  100%       -  UNREACHABLE  -          -                     1804
+  building   8030  100%       -  UNREACHABLE  -          -                      122
+auto-fix: watching: checking change to backup (1/3)
+round 43  2026-12-19T04:41:30Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                    11773
+  research   8020  100%       -  UNREACHABLE  -          -                     1662
+  building   8030  100%       -  UNREACHABLE  -          -                      122
+auto-fix: watching: checking change to backup (2/3)
+round 44  2026-12-19T04:41:33Z  underlay path: BACKUP  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                    11763
+  research   8020  100%       -  UNREACHABLE  -          -                     1801
+  building   8030  100%       -  UNREACHABLE  -          -                      122
+auto-fix: rollback: tenants still failing on backup after 3 round(s): building, research, startup
+
+===== phase: 7 bad-backup =====
+round 45  2026-12-19T04:41:36Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                      401
+  research   8020  100%       -  UNREACHABLE  -          -                      140
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: frozen: change primary->backup did not help (building, research, startup); rolled back to primary; needs a person
+round 46  2026-12-19T04:41:39Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: frozen: change primary->backup did not help (building, research, startup); rolled back to primary; needs a person
+round 47  2026-12-19T04:41:43Z  underlay path: PRIMARY  (primary FAILING, backup ok)
+controller API: OK (3/3 answered; codes [200, 200, 200])
+  tenant      VNI  loss  rtt ms  service      served by  MAC that answered      B/s
+  startup    8010  100%       -  UNREACHABLE  -          -                        0
+  research   8020  100%       -  UNREACHABLE  -          -                        0
+  building   8030  100%       -  UNREACHABLE  -          -                        0
+auto-fix: frozen: change primary->backup did not help (building, research, startup); rolled back to primary; needs a person
+
+wrote /home/user/wic2005-netlab/miniproject/evidence/c5/monitor.jsonl (47 rounds), autofix.jsonl, dashboard.html

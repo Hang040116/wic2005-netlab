@@ -1,0 +1,26 @@
+{"time": "2026-12-19T04:40:13Z", "round": 11, "decision": "alert", "target": null, "reason": "service of building not online but its network is reachable: application fault, no network change"}
+{"time": "2026-12-19T04:40:15Z", "round": 12, "decision": "alert", "target": null, "reason": "service of building not online but its network is reachable: application fault, no network change"}
+{"time": "2026-12-19T04:40:17Z", "round": 13, "decision": "alert", "target": null, "reason": "service of building not online but its network is reachable: application fault, no network change"}
+{"time": "2026-12-19T04:40:19Z", "round": 14, "decision": "alert", "target": null, "reason": "service of building not online but its network is reachable: application fault, no network change"}
+{"time": "2026-12-19T04:40:23Z", "round": 15, "decision": "watching", "target": null, "reason": "every tenant failing and primary path failing (1/3)"}
+{"time": "2026-12-19T04:40:26Z", "round": 16, "decision": "watching", "target": null, "reason": "every tenant failing and primary path failing (2/3)"}
+{"time": "2026-12-19T04:40:29Z", "round": 17, "decision": "failover", "target": "backup", "reason": "every tenant failing for 3 rounds, primary failing, backup answers", "applied": true, "routes_before": {"sw1": "10.80.0.2", "sw2": "10.80.0.1"}, "routes_after": {"sw1": "10.80.0.6", "sw2": "10.80.0.9"}}
+{"time": "2026-12-19T04:40:31Z", "round": 18, "decision": "verified", "target": null, "reason": "all tenants recovered on backup after 1 round(s)"}
+{"time": "2026-12-19T04:40:45Z", "round": 26, "decision": "held", "target": null, "reason": "would fail back, but cooldown: last change 16s ago (< 20s)"}
+{"time": "2026-12-19T04:40:47Z", "round": 27, "decision": "held", "target": null, "reason": "would fail back, but cooldown: last change 18s ago (< 20s)"}
+{"time": "2026-12-19T04:40:49Z", "round": 28, "decision": "failback", "target": "primary", "reason": "primary healthy for 7 rounds in a row", "applied": true, "routes_before": {"sw1": "10.80.0.6", "sw2": "10.80.0.9"}, "routes_after": {"sw1": "10.80.0.2", "sw2": "10.80.0.1"}}
+{"time": "2026-12-19T04:40:51Z", "round": 29, "decision": "verified", "target": null, "reason": "all tenants recovered on primary after 1 round(s)"}
+{"time": "2026-12-19T04:40:59Z", "round": 32, "decision": "watching", "target": null, "reason": "every tenant failing and primary path failing (1/3)"}
+{"time": "2026-12-19T04:41:02Z", "round": 33, "decision": "watching", "target": null, "reason": "every tenant failing and primary path failing (2/3)"}
+{"time": "2026-12-19T04:41:05Z", "round": 34, "decision": "alert", "target": null, "reason": "primary failing and no other path answers: no safe change"}
+{"time": "2026-12-19T04:41:08Z", "round": 35, "decision": "alert", "target": null, "reason": "primary failing and no other path answers: no safe change"}
+{"time": "2026-12-19T04:41:11Z", "round": 36, "decision": "alert", "target": null, "reason": "primary failing and no other path answers: no safe change"}
+{"time": "2026-12-19T04:41:18Z", "round": 39, "decision": "watching", "target": null, "reason": "every tenant failing and primary path failing (1/3)"}
+{"time": "2026-12-19T04:41:21Z", "round": 40, "decision": "watching", "target": null, "reason": "every tenant failing and primary path failing (2/3)"}
+{"time": "2026-12-19T04:41:24Z", "round": 41, "decision": "failover", "target": "backup", "reason": "every tenant failing for 3 rounds, primary failing, backup answers", "applied": true, "routes_before": {"sw1": "10.80.0.2", "sw2": "10.80.0.1"}, "routes_after": {"sw1": "10.80.0.6", "sw2": "10.80.0.9"}}
+{"time": "2026-12-19T04:41:27Z", "round": 42, "decision": "watching", "target": null, "reason": "checking change to backup (1/3)"}
+{"time": "2026-12-19T04:41:30Z", "round": 43, "decision": "watching", "target": null, "reason": "checking change to backup (2/3)"}
+{"time": "2026-12-19T04:41:33Z", "round": 44, "decision": "rollback", "target": "primary", "reason": "tenants still failing on backup after 3 round(s): building, research, startup", "applied": true, "routes_before": {"sw1": "10.80.0.6", "sw2": "10.80.0.9"}, "routes_after": {"sw1": "10.80.0.2", "sw2": "10.80.0.1"}}
+{"time": "2026-12-19T04:41:36Z", "round": 45, "decision": "frozen", "reason": "change primary->backup did not help (building, research, startup); rolled back to primary; needs a person", "target": null}
+{"time": "2026-12-19T04:41:39Z", "round": 46, "decision": "frozen", "reason": "change primary->backup did not help (building, research, startup); rolled back to primary; needs a person", "target": null}
+{"time": "2026-12-19T04:41:43Z", "round": 47, "decision": "frozen", "reason": "change primary->backup did not help (building, research, startup); rolled back to primary; needs a person", "target": null}
