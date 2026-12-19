@@ -15,7 +15,7 @@ What it builds:
   - each tenant host with MAC 02:VV:VV:VV:00:XX (VNI in the middle, last address byte at the
     end, as in Week 6), so a learned MAC shows which tenant answered.
   - the tenant service (tenant_service.py) on each tenant's service host;
-  - a 'rogue' host on SW3's spare port, used only by the C6 demonstration.
+  - a host on SW3's spare port, standing for threat T8 in SECURITY.md (no demo uses it).
 
 Nothing in monitor.py, autofix.py or security/ depends on this file: they only use
 netadapter.py and design2.yaml.

@@ -24,7 +24,7 @@ underlay:
     primary: {sw1: 10.80.0.2, sw2: 10.80.0.1}
     backup:  {sw1: 10.80.0.6, sw2: 10.80.0.9}
   # A spare access port on SW3 (e.g. a maintenance laptop or a building contractor's device).
-  # The stand-in plugs a 'rogue' host into it for the C6 attack demonstration.
+  # The stand-in plugs a host into it to stand for threat T8 in SECURITY.md; no demo uses it.
   spare_port: {switch: sw3, switch_addr: 10.80.0.13/30, host: rogue, host_addr: 10.80.0.14/30}
 tenants:
   - name: startup

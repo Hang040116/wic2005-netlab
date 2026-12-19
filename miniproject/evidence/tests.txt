@@ -36,6 +36,6 @@ test_shared_addresses_are_in_different_vnis (test_monitor.Helpers.test_shared_ad
 test_vni_from_mac (test_monitor.Helpers.test_vni_from_mac) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 0.007s
+Ran 36 tests in 0.008s
 
 OK
